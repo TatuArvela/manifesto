@@ -5,14 +5,9 @@ import { useEscapeStack } from "#/hooks/useEscapeStack.ts";
 import { useFocusTrap } from "#/hooks/useFocusTrap.ts";
 import { t } from "#/i18n/index.ts";
 import { showShortcuts } from "#/state/ui.ts";
+import { DIALOG_EXIT_MS, dialogMotion } from "#/utils/dialogMotion.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { buttonClass } from "./buttonClasses.ts";
-
-/**
- * The duration of the fade-out. It agrees with the `duration-150` classes
- * below.
- */
-const CLOSE_MS = 150;
 
 /** The `?` sheet: each board shortcut and what it does. */
 export function ShortcutsDialog() {
@@ -23,7 +18,7 @@ export function ShortcutsDialog() {
     setClosing(true);
     setTimeout(() => {
       showShortcuts.value = false;
-    }, CLOSE_MS);
+    }, DIALOG_EXIT_MS);
   };
 
   useEscapeStack(true, dismiss);
@@ -37,7 +32,7 @@ export function ShortcutsDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-dialog-title"
-        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none transition-all duration-150 ${closing ? "opacity-0 scale-95" : "animate-scale-in"}`}
+        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none ${dialogMotion(closing)}`}
       >
         <div class="pointer-events-auto w-full max-w-sm max-h-full overflow-y-auto overscroll-contain rounded-xl bg-white dark:bg-neutral-800 shadow-xl p-5 text-neutral-900 dark:text-neutral-100">
           <h2 id="shortcuts-dialog-title" class="text-lg font-semibold mb-3">

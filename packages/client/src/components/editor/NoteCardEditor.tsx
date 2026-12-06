@@ -40,6 +40,7 @@ import {
   recordVersion,
   versionToKeep,
 } from "#/state/versions.ts";
+import { sheetMotion } from "#/utils/dialogMotion.ts";
 import { isPhoneLayout } from "#/utils/phoneSheets.ts";
 import { placedImageAlts, placeImages } from "#/utils/placeImages.ts";
 import { type AutoSave, createAutoSave, type NoteText } from "./autoSave.ts";
@@ -300,7 +301,7 @@ export function NoteCardEditor({
           label={t("noteMenu.versionHistory")}
           dialogRef={versions.dialogRef}
           layer="layer-nested"
-          motion={`transition-all duration-150 ${versions.closing ? "opacity-0 sm:scale-95" : "max-sm:animate-fade-in sm:animate-scale-in"}`}
+          motion={sheetMotion(versions.closing)}
           backdrop={
             <Backdrop
               onDismiss={versions.close}

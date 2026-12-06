@@ -13,15 +13,10 @@ import {
 } from "#/state/account/auth.ts";
 import { showWelcome } from "#/state/ui.ts";
 import { markWelcomed } from "#/state/welcome.ts";
+import { DIALOG_EXIT_MS, dialogMotion } from "#/utils/dialogMotion.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { BrandLogo } from "./BrandLogo.tsx";
 import { buttonClass } from "./buttonClasses.ts";
-
-/**
- * The duration of the fade-out. It agrees with the `duration-150` classes
- * below.
- */
-const CLOSE_MS = 150;
 
 /**
  * The host to name as the place where notes are kept. The code asks only in
@@ -100,7 +95,7 @@ export function WelcomeDialog() {
     setClosing(true);
     setTimeout(() => {
       showWelcome.value = false;
-    }, CLOSE_MS);
+    }, DIALOG_EXIT_MS);
   };
 
   useEscapeStack(true, dismiss);
@@ -116,7 +111,7 @@ export function WelcomeDialog() {
         aria-modal="true"
         aria-labelledby="welcome-dialog-title"
         aria-describedby="welcome-dialog-mode"
-        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none transition-all duration-150 ${closing ? "opacity-0 scale-95" : "animate-scale-in"}`}
+        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none ${dialogMotion(closing)}`}
       >
         <div class="pointer-events-auto w-full max-w-md max-h-full overflow-y-auto overscroll-contain">
           <div
