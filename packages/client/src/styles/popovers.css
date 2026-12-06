@@ -48,14 +48,12 @@
  * a plain default of `display: block` would override `flex` in panelClass.
  * `data-open` is copied from the `open` prop of the component, as a guard
  * against browsers where the UA hide rule `[popover]:not(:popover-open)` does
- * not apply.
+ * not apply. That hide rule is the last rule of this file, because it is more
+ * specific than the other rules of the panel.
  */
 .dropdown-panel {
   inset: auto;
   margin: 0;
-}
-.dropdown-panel:not([data-open="true"]):not([data-leaving="true"]) {
-  display: none;
 }
 
 /*
@@ -326,4 +324,9 @@
  */
 .dropdown-panel:has(.menu-flyout) {
   overflow: visible;
+}
+
+/* A closed panel. Why it hides, see the panel at the top of this file. */
+.dropdown-panel:not([data-open="true"]):not([data-leaving="true"]) {
+  display: none;
 }
