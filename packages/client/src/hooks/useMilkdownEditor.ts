@@ -4,24 +4,29 @@ import type { Transaction } from "@milkdown/kit/prose/state";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 
 /**
- * Makes the view drop each transaction that arrives after its destroy.
- * y-prosemirror sends the changes of the cursors of the peers in a timer. Before
- * it dispatches, it checks a flag that its binding never sets. Thus, a timer
- * that started just before the teardown dispatched into the destroyed editor,
- * and threw `Context "editorState" not found` from a place where nothing can
- * catch it. This occurred when a note in collaboration closed.
+ * Makes the view drop each transaction from the start of its teardown. A write
+ * into an editor that goes has no use, and two kinds of late transaction threw
+ * from a place where nothing can catch them:
+ *
+ * - y-prosemirror sends the changes of the cursors of the peers in a timer.
+ *   Before it dispatches, it checks a flag that its binding never sets. Thus, a
+ *   timer that started just before the teardown dispatched into the destroyed
+ *   editor, and threw `Context "editorState" not found`. This occurred when a
+ *   note in collaboration closed.
+ * - `Editor.destroy()` is async, and removes the context before the view goes.
+ *   WebKit reads a typed character from DOM mutations later than Chromium.
+ *   Thus, a keystroke just before a close came in as a transaction in that
+ *   window. The heading plugin of the preset then read its removed context, and
+ *   threw `Context "headingIdGenerator" not found`. When the drop waited for
+ *   `view.isDestroyed`, it was too late for this.
+ *
+ * The teardown calls this after `beforeDestroy`. Thus, the last write of raw
+ * mode there still goes in.
  */
 function dropLateTransactions(instance: Editor) {
   instance.action((ctx) => {
     const view = ctx.get(editorViewCtx);
-    const dispatch =
-      view.props.dispatchTransaction?.bind(view) ??
-      ((tr: Transaction) => view.updateState(view.state.apply(tr)));
-    view.setProps({
-      dispatchTransaction: (tr) => {
-        if (!view.isDestroyed) dispatch(tr);
-      },
-    });
+    view.setProps({ dispatchTransaction: (_tr: Transaction) => {} });
   });
 }
 
