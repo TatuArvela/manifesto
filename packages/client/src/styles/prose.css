@@ -211,6 +211,43 @@
 }
 
 /*
+ * A table without a header: its header row has only empty cells, because
+ * Markdown has no table without that row (`toggleHeaderRow`). A card does not
+ * draw the row. The editor draws it only while the caret is in the table
+ * (`extensions/tableHeadless.ts`): thin and dashed, or at full height while the
+ * caret is in it, to type a header.
+ */
+.prose thead:not(:has(th:not(:empty))),
+.milkdown-editor .table-headless tr:first-child {
+  display: none;
+}
+
+.milkdown-editor .table-headless-active tr:first-child {
+  display: table-row;
+}
+
+.milkdown-editor .table-headless-active tr:first-child > th {
+  border-style: dashed;
+  background-color: transparent;
+}
+
+.milkdown-editor
+  .table-headless-active
+  tr:first-child:not(.table-header-editing)
+  > th {
+  height: 0.5rem;
+  padding-block: 0;
+}
+
+.milkdown-editor
+  .table-headless-active
+  tr:first-child:not(.table-header-editing)
+  > th
+  > * {
+  display: none;
+}
+
+/*
  * On a card, nothing else scrolls. Thus, a table too wide for it scrolls by
  * itself, and does not go out over the board.
  */

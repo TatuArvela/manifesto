@@ -1,6 +1,7 @@
 import { type Note, NoteColor, NoteFont } from "@manifesto/shared";
 import { render } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "#/styles.css";
 import { ContentPreview } from "./ContentPreview.tsx";
 
 /**
@@ -65,6 +66,18 @@ describe("ContentPreview", () => {
 
     expect(host.querySelector("strong")?.textContent).toBe("milk");
     expect(host.textContent).not.toContain("**");
+  });
+
+  it("does not draw the empty header row of a table without a header", () => {
+    show("|  |  |\n| - | - |\n| a | b |");
+    const head = host.querySelector("thead");
+    expect(head).not.toBeNull();
+    expect(head && getComputedStyle(head).display).toBe("none");
+
+    render(null, host);
+    show("| x | y |\n| - | - |\n| a | b |");
+    const shown = host.querySelector("thead");
+    expect(shown && getComputedStyle(shown).display).not.toBe("none");
   });
 
   it("draws a date on a checklist item as a chip, overdue while open", () => {
