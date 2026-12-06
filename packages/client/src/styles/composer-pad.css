@@ -84,8 +84,9 @@
 
 /*
  * The lift: the sheet is pulled off the pad, and only then does the editor grow
- * out of it (NoteInput.tsx waits for `LIFT_MS`, which is this duration). It
- * starts at the same 22deg as the hover state. Thus, a click on a stack with
+ * out of it (NoteInput.tsx waits for `LIFT_MS`, which ComposerPad.tsx gives
+ * this rule as `--note-lift-ms`). It starts at the same 22deg as the hover
+ * state. Thus, a click on a stack with
  * the pointer on it continues the peel, and does not first become flat. The
  * sheet then comes free. It springs flat and comes up off the pad toward the
  * viewer, larger, with a deeper shadow. It grows from its top edge (the
@@ -113,7 +114,8 @@
 }
 
 .note-lift-off {
-  animation: note-lift-off 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: note-lift-off var(--note-lift-ms) cubic-bezier(0.22, 1, 0.36, 1)
+    forwards;
   pointer-events: none;
 }
 

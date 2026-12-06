@@ -35,18 +35,11 @@ import {
   downloadNoteAsMarkdown,
 } from "#/utils/noteDownload.ts";
 import { Backdrop } from "./Backdrop.tsx";
-import { ComposerPad, useQuips } from "./ComposerPad.tsx";
+import { ComposerPad, LIFT_MS, useQuips } from "./ComposerPad.tsx";
 import { checklistSubmenu, downloadSubmenu } from "./card/noteMenuItems.tsx";
 import { useEditor } from "./editor/lazyEditor.ts";
 import { gridColumns } from "./gridColumns.ts";
 import { NoteSheet } from "./NoteSheet.tsx";
-
-/**
- * How long the sheet takes to come off the pad. The editor waits for all of it,
- * and then grows out of the sheet. Thus, this is also the delay before you can
- * type.
- */
-const LIFT_MS = 280;
 
 /**
  * Downloads the unsaved contents of the composer as the JSON of a note. The
