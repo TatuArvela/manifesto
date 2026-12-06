@@ -10,8 +10,13 @@ paths:
 
 - **NoteEditor** gets all of its data from props (title, content, color, font, callbacks). The
   parent components (`NoteCardEditor`, `NoteInput`) own the state.
-- **NoteCardEditor** wraps NoteEditor to edit existing notes. It controls the auto-save (500ms
-  debounce) and the version history. Milkdown does the undo and redo.
+- **NoteCardEditor** wraps NoteEditor to edit existing notes. It controls the auto-save and the
+  version history. Milkdown does the undo and redo.
+- The auto-save is `createAutoSave` (`components/editor/autoSave.ts`, 500 ms debounce). It is the
+  one owner of the text that the editor saved last. Never keep a second copy of it in a ref. A
+  restored version or an adopted outside write goes through `markSaved`, which also stops a save of
+  the old text that waits. When the copies were separate, that save wrote the old text over the
+  version. The timer saves the latest text, not the text from when it started.
 
 ## Dropdown
 
