@@ -19,10 +19,8 @@ import {
 import type { ConfirmationRefusal } from "#/state/account/passwordConfirmation.ts";
 import { locale } from "#/state/prefs.ts";
 import { showSuccess } from "#/state/ui.ts";
+import { DIALOG_EXIT_MS, dialogMotion } from "#/utils/dialogMotion.ts";
 import { inputClass } from "./loginFormClasses.ts";
-
-/** The duration of the fade-out, as the other dialogs. */
-const CLOSE_MS = 150;
 
 const formatTime = (iso: string) =>
   new Intl.DateTimeFormat(locale.value, { timeStyle: "short" }).format(
@@ -64,7 +62,7 @@ export function DeviceSignInApproval({ request }: { request: ScannedRequest }) {
     setClosing(true);
     setTimeout(() => {
       scannedDeviceRequest.value = null;
-    }, CLOSE_MS);
+    }, DIALOG_EXIT_MS);
   };
 
   useEscapeStack(true, dismiss);
@@ -110,7 +108,7 @@ export function DeviceSignInApproval({ request }: { request: ScannedRequest }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="device-sign-in-title"
-        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none transition-all duration-150 ${closing ? "opacity-0 scale-95" : "animate-scale-in"}`}
+        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none ${dialogMotion(closing)}`}
       >
         <form
           onSubmit={submit}

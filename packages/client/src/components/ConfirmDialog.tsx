@@ -3,6 +3,7 @@ import { useEscapeStack } from "#/hooks/useEscapeStack.ts";
 import { useFocusTrap } from "#/hooks/useFocusTrap.ts";
 import { t } from "#/i18n/index.ts";
 import { answerConfirmation, confirmRequest } from "#/state/confirm.ts";
+import { DIALOG_EXIT_MS, dialogMotion } from "#/utils/dialogMotion.ts";
 import { Backdrop } from "./Backdrop.tsx";
 import { buttonClass } from "./buttonClasses.ts";
 
@@ -41,7 +42,7 @@ export function ConfirmDialogHost() {
     }
     if (!shownRef.current) return;
     setClosing(true);
-    const timer = setTimeout(() => setClosing(false), 150);
+    const timer = setTimeout(() => setClosing(false), DIALOG_EXIT_MS);
     return () => clearTimeout(timer);
   }, [request]);
 
@@ -62,7 +63,7 @@ export function ConfirmDialogHost() {
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby={shown.body ? "confirm-dialog-body" : undefined}
-        class={`fixed inset-0 layer-confirm flex items-center justify-center p-4 pointer-events-none transition-all duration-150 ${closing ? "opacity-0 scale-95" : "animate-scale-in"}`}
+        class={`fixed inset-0 layer-confirm flex items-center justify-center p-4 pointer-events-none ${dialogMotion(closing)}`}
       >
         <div class="pointer-events-auto w-full max-w-sm rounded-lg bg-white dark:bg-neutral-800 shadow-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden">
           <div class="px-5 pt-5 pb-4">
