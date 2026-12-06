@@ -254,22 +254,17 @@
 
 /*
  * The own row of the caret shows its handle faintly before the pointer arrives.
- * Thus, there is a target.
+ * Thus, there is a target. Only before: the rule is more specific than the
+ * hover of the row, and on a hovered row it held the handle faint.
  */
 @media (hover: hover) {
   .milkdown-editor
     .ProseMirror-focused[contenteditable="true"]
     li[data-item-type="task"].task-item-active:not(
       :has(li[data-item-type="task"].task-item-active)
-    )
+    ):not(:hover)
     > .task-item-drag-handle {
     opacity: 0.5;
-  }
-
-  .milkdown-editor
-    li[data-item-type="task"].task-item-active
-    > .task-item-drag-handle:hover {
-    opacity: 1;
   }
 }
 
