@@ -20,6 +20,8 @@
  * `sm` breakpoint. Thus, the centered dialog of a wider screen never sees them.
  */
 
+import { scrollAfterKeyboard } from "./keyboardClose.ts";
+
 /**
  * The breakpoint below which a note opens as a sheet, the `max-sm` of Tailwind.
  */
@@ -53,7 +55,10 @@ export function openSheet(el: HTMLElement): () => void {
   const sheet: Sheet = { el, scrollY: 0 };
   sheets.push(sheet);
   el.dataset.sheet = "flow";
-  if (sheets.length === 1) document.addEventListener("focusin", keepFocusClear);
+  if (sheets.length === 1) {
+    document.addEventListener("focusin", keepFocusClear);
+    window.visualViewport?.addEventListener("resize", settleAfterKeyboard);
+  }
   document.documentElement.classList.add("sheet-open");
   window.scrollTo(0, 0);
   paintPage(el);
@@ -69,6 +74,7 @@ function closeSheet(sheet: Sheet) {
   const top = sheets[sheets.length - 1];
   if (!top) {
     document.removeEventListener("focusin", keepFocusClear);
+    window.visualViewport?.removeEventListener("resize", settleAfterKeyboard);
     document.documentElement.classList.remove("sheet-open");
     stopPainting?.();
     return;
@@ -78,6 +84,26 @@ function closeSheet(sheet: Sheet) {
     window.scrollTo(0, top.scrollY);
     paintPage(top.el);
   }
+}
+
+/**
+ * When the keyboard goes, iOS sometimes left the page panned past its end, and
+ * a band of the board showed under the sheet (`scrollAfterKeyboard`). This
+ * reads `visualViewport` only to see that the keyboard went: no size or place
+ * of a sheet comes from it.
+ */
+function settleAfterKeyboard() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const to = scrollAfterKeyboard({
+    scrollY: window.scrollY,
+    scrollHeight: document.documentElement.scrollHeight,
+    innerHeight: window.innerHeight,
+    viewportHeight: viewport.height,
+    offsetTop: viewport.offsetTop,
+    scale: viewport.scale,
+  });
+  if (to !== null) window.scrollTo(0, to);
 }
 
 let stopPainting: (() => void) | null = null;

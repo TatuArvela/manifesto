@@ -13,6 +13,7 @@ paths:
   - "packages/client/src/splash.ts"
   - "packages/client/src/utils/phoneSheets.ts"
   - "packages/client/src/utils/edgeScroll.ts"
+  - "packages/client/src/utils/keyboardClose.ts"
   - "packages/client/src/utils/morph.ts"
   - "packages/client/src/utils/morphPath.ts"
   - "packages/client/src/utils/morphStandIn.ts"
@@ -175,6 +176,13 @@ the toolbars of the browser go, and the fixed board showed under a short note un
 
 The scroll at the edge of a drag (`utils/edgeScroll.ts`) is the exception. It measures its edges on
 the visual viewport, because with the keyboard up the bottom of the window is under the keys.
+
+The second exception is the close of the keyboard (`utils/keyboardClose.ts`). While a sheet is open,
+a `resize` of the visual viewport asks if the keyboard went and the page stayed panned past its end,
+or with the viewport moved down. iOS sometimes left it there, and a band of the board showed under
+the bottom of the sheet until the next scroll. Then it scrolls the page to a place inside its end.
+It reads the viewport only for that test, and does nothing while the keyboard is up or the page is
+zoomed.
 
 When the keyboard is open in a Safari tab, iOS pans the page past the bottom of the layout, and
 past the `fixed` layers. Thus, the background of the page shows there. `paintPage` gives it the
