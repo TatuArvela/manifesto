@@ -517,6 +517,9 @@ export default defineConfig(({ mode }) => {
               "src/components/NoteInput.browser.test.tsx",
               "src/components/ComposerPad.browser.test.tsx",
             ],
+            // Each test of this file turns on touch emulation through CDP,
+            // which Playwright has only for Chromium.
+            exclude: ["src/extensions/taskItemDraggable.browser.test.tsx"],
             setupFiles: ["src/test/browserTestSetup.ts"],
             browser: {
               enabled: true,
