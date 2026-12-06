@@ -118,6 +118,13 @@ On a touch screen, you can start that drag only when you hold the card first. Th
   the time when the hold fires. `touch-action` cannot say "pannable until held".
 - `onHoldEnd` fires for each end of a hold, also for a `pointercancel` from the system. If not, a
   card that the OS took the touch from stays lifted, and nothing holds it.
+- The card captures the pointer only when the hold fires, not at the press. Chromium sends the
+  `click` of a tap to the capture target. Thus, with a capture at the press, a tap on the pin or the
+  menu of a card could open the note.
+- A press that starts on a control inside the card (a button, a checkbox, a label) is not a gesture
+  of the card. A link and a picture are not controls here: a hold on either still lifts the card.
+- On a touch screen, the buttons of a card reach invisibly into the gaps of their row
+  (`iconButtonClass`). A tap that missed a button by a few pixels opened the note.
 
 ## The loading screen
 

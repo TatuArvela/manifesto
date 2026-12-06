@@ -64,6 +64,9 @@ export function useTouchGesture(opts: TouchGestureOptions) {
     if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
 
     const el = e.currentTarget as HTMLElement;
+    // A press on a control inside the card (the pin, the colour, the menu, a
+    // checkbox) belongs to the control, not to the card.
+    if (startsOnControl(e.target, el)) return;
     const pointerId = e.pointerId;
     const startX = e.clientX;
     const startY = e.clientY;
@@ -73,10 +76,6 @@ export function useTouchGesture(opts: TouchGestureOptions) {
     let held = false;
     let dragging = false;
     let longPressTimer: ReturnType<typeof setTimeout> | null = null;
-
-    try {
-      el.setPointerCapture(pointerId);
-    } catch {}
 
     function suppressNextClick() {
       const handler = (ev: Event) => {
@@ -154,9 +153,16 @@ export function useTouchGesture(opts: TouchGestureOptions) {
       if (dragging) optsRef.current.onDragEnd?.(ev, false);
     }
 
+    // The card takes the pointer only when the hold fires, for the drag that
+    // can follow. A capture at the press made the card the target of the
+    // `click` of a quick tap. Chromium sends that click to the capture target.
+    // Thus, a tap that landed on a control could open the note.
     longPressTimer = setTimeout(() => {
       longPressTimer = null;
       held = true;
+      try {
+        el.setPointerCapture(pointerId);
+      } catch {}
       optsRef.current.onHold?.(e);
     }, longPressMs);
 
@@ -167,4 +173,18 @@ export function useTouchGesture(opts: TouchGestureOptions) {
   };
 
   return { onPointerDown };
+}
+
+/**
+ * The controls that keep their own touch. A link and a picture are not on the
+ * list: a hold on either still lifts the card (see `.note-draggable :is(a, img)`
+ * in `styles/note-states.css`).
+ */
+const CONTROLS = "button, input, label, select, textarea, [role='button']";
+
+/** If a press at `target` started on a control inside `card`. */
+function startsOnControl(target: EventTarget | null, card: HTMLElement) {
+  if (!(target instanceof Element)) return false;
+  const control = target.closest(CONTROLS);
+  return control !== null && control !== card && card.contains(control);
 }
