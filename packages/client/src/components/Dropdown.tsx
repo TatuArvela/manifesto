@@ -205,9 +205,8 @@ export function Dropdown({
   useEffect(() => {
     const el = panelRef.current;
     if (!el) return;
-    const handleToggle = (e: Event) => {
-      const newState = (e as unknown as { newState: string }).newState;
-      if (newState === "closed" && openRef.current) onCloseRef.current();
+    const handleToggle = (e: ToggleEvent) => {
+      if (e.newState === "closed" && openRef.current) onCloseRef.current();
     };
     el.addEventListener("toggle", handleToggle);
     return () => el.removeEventListener("toggle", handleToggle);
