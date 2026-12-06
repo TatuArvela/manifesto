@@ -504,7 +504,13 @@
   transition: left 90ms ease-out;
 }
 
-.task-item-drag-ghost > ul {
+/*
+ * The ghost has the class of the editor too. Thus, this selector must be as
+ * specific as the margins of a checklist (at the top of this file), and come
+ * after them. Each margin moved the item away from the place where it was
+ * grabbed.
+ */
+.task-item-drag-ghost > ul:has(> li[data-item-type="task"]) {
   margin: 0;
 }
 
