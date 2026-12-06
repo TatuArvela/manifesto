@@ -417,6 +417,9 @@ export const fi: Messages = {
   "format.tableDeleteRow": "Poista rivi",
   "format.tableDeleteColumn": "Poista sarake",
   "format.tableDelete": "Poista taulukko",
+  "format.tableHeader": "Otsikko",
+  "format.tableHeaderOff": "Poista otsikkorivi käytöstä",
+  "format.tableHeaderOn": "Käytä ensimmäistä riviä otsikkona",
 
   // Version history
   "versions.title": "Versiohistoria",
