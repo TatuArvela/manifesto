@@ -1,6 +1,7 @@
 import { type Note, NoteColor, NoteFont } from "@manifesto/shared";
 import { render } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "#/styles.css";
 import { ContentPreview } from "./ContentPreview.tsx";
 
 /**
@@ -65,6 +66,16 @@ describe("ContentPreview", () => {
 
     expect(host.querySelector("strong")?.textContent).toBe("milk");
     expect(host.textContent).not.toContain("**");
+  });
+
+  it("indents a nested item by a box and its gap, as the editor does", () => {
+    // By the count of spaces, a level was 15px on a card and 22px in the
+    // editor, and a list that `1. ` wrote with four spaces went twice as far.
+    show("- [ ] a\n  - [ ] b\n      - [ ] c");
+    const left = boxes().map((box) => box.getBoundingClientRect().left);
+    const level = 16 + 0.4 * 14;
+    expect((left[1] ?? 0) - (left[0] ?? 0)).toBeCloseTo(level, 0);
+    expect((left[2] ?? 0) - (left[1] ?? 0)).toBeCloseTo(level, 0);
   });
 
   it("draws a date on a checklist item as a chip, overdue while open", () => {

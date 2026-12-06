@@ -31,7 +31,9 @@
 .prose h4,
 .prose h5,
 .prose h6,
-.milkdown-editor h4 {
+.milkdown-editor h4,
+.milkdown-editor h5,
+.milkdown-editor h6 {
   font-size: 1em;
   font-weight: 600;
   margin-top: 0.5em;
