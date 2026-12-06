@@ -26,6 +26,7 @@ import {
   showError,
 } from "#/state/ui.ts";
 import { cardName } from "#/utils/cardName.ts";
+import { cardBackdropMotion, cardSheetMotion } from "#/utils/dialogMotion.ts";
 import { headerImageCount } from "#/utils/inlineImages.ts";
 import { contentIsOnlyPreviewUrls } from "#/utils/linkPreview.ts";
 import { noteTilt } from "#/utils/noteTilt.ts";
@@ -502,7 +503,7 @@ export const NoteCard = memo(function NoteCard({
           dialogRef={modalRef}
           panelRef={panelRef}
           layer="layer-sheet"
-          motion={`transition-all duration-100 ease-in ${morphing ? "" : closing ? "opacity-0 sm:scale-[0.98]" : "max-sm:animate-fade-in sm:animate-scale-in"}`}
+          motion={cardSheetMotion(closing, morphing)}
           backdrop={
             // biome-ignore lint/a11y/noStaticElementInteractions: backdrop dismiss
             // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop dismiss
@@ -510,7 +511,7 @@ export const NoteCard = memo(function NoteCard({
               // A light dim, in and out in the short fade, also when the note
               // morphs. A dark dim over the time of the morph changed the full
               // screen while the note grew, and took the eye from the note.
-              class={`fixed inset-0 bg-black/30 layer-backdrop max-sm:hidden transition-opacity duration-100 ease-in ${closing ? "opacity-0" : "animate-fade-in"}`}
+              class={`fixed inset-0 bg-black/30 layer-backdrop max-sm:hidden ${cardBackdropMotion(closing)}`}
               onClick={closeModal}
             />
           }

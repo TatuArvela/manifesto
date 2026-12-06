@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   backdropMotion,
+  CARD_FADE_MS,
+  cardBackdropMotion,
+  cardSheetMotion,
   DIALOG_EXIT_MS,
   dialogMotion,
   sheetMotion,
@@ -27,5 +30,17 @@ describe("dialog motion", () => {
   it("leaves out the entry of a sheet that grows out of a card", () => {
     expect(sheetMotion(false, false)).not.toContain("animate-");
     expect(sheetMotion(false)).toContain("animate-");
+  });
+
+  it("fades the editor of a card for as long as the card waits", () => {
+    const fade = `duration-${CARD_FADE_MS}`;
+    for (const closing of [true, false]) {
+      expect(cardBackdropMotion(closing).split(" ")).toContain(fade);
+      for (const morphing of [true, false]) {
+        expect(cardSheetMotion(closing, morphing).split(" ")).toContain(fade);
+      }
+    }
+    expect(cardSheetMotion(true, false)).toContain("opacity-0");
+    expect(cardSheetMotion(true, true)).not.toContain("opacity-0");
   });
 });

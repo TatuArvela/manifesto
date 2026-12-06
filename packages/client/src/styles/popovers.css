@@ -83,8 +83,8 @@
   opacity: 0;
   translate: 0 var(--dd-slide);
   transition:
-    opacity 140ms ease-out,
-    translate 140ms cubic-bezier(0.32, 0.72, 0, 1);
+    opacity var(--popover-ms) ease-out,
+    translate var(--popover-ms) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dropdown-panel[data-placement^="top"] {
@@ -95,8 +95,8 @@
   opacity: 1;
   translate: 0 0;
   transition:
-    opacity 140ms ease-out,
-    translate 140ms cubic-bezier(0.32, 0.72, 0, 1);
+    opacity var(--popover-ms) ease-out,
+    translate var(--popover-ms) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @starting-style {
@@ -113,14 +113,16 @@
  * sets after it measured where the panel goes. An animation before that would
  * play fully in the top-left corner, where the panel is until it is placed. The
  * exit follows the entry in reverse on the same curve, while `usePresence`
- * keeps the panel on the screen. Its duration is CARD_POPOVER_EXIT_MS.
+ * keeps the panel on the screen. Both last `--popover-ms`, which Popover.tsx
+ * sets from CARD_POPOVER_EXIT_MS.
  */
 .card-popover[data-placed="true"] {
-  animation: dropdown-in 140ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: dropdown-in var(--popover-ms) cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .card-popover[data-placed="true"][data-leaving="true"] {
-  animation: card-popover-out 140ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  animation: card-popover-out var(--popover-ms) cubic-bezier(0.32, 0.72, 0, 1)
+    forwards;
 }
 
 @keyframes card-popover-out {

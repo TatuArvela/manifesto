@@ -7,6 +7,7 @@ import {
 } from "preact/hooks";
 import { animations } from "#/state/prefs.ts";
 import { editingNoteId } from "#/state/ui.ts";
+import { CARD_FADE_MS } from "#/utils/dialogMotion.ts";
 import {
   isMorphSource,
   MORPH_MS,
@@ -18,13 +19,6 @@ import {
 } from "#/utils/morph.ts";
 import type { RectLike } from "#/utils/morphPath.ts";
 import { useFocusTrap } from "./useFocusTrap.ts";
-
-/**
- * The duration of the plain fade of the modal, in both directions, where there
- * is no card from which to morph. It agrees with its `duration-100` classes and
- * `animate-scale-in`.
- */
-const MODAL_CLOSE_MS = 100;
 
 /**
  * The editor modal of a card: if it is open, if it is closing, and if it grows
@@ -145,7 +139,7 @@ export function useCardModal(isEditing: boolean, waitsForContent: boolean) {
       // The grow stops where the panel is laid out, and the sheet fades. If
       // it went on, a held grow could start during the fade, and its plates
       // were drawn in the scale of the fading dialog.
-      closeTimerRef.current = setTimeout(takeDown, MODAL_CLOSE_MS);
+      closeTimerRef.current = setTimeout(takeDown, CARD_FADE_MS);
     }
   }, [isEditing, showModal, closing, morphSource, cardShadow, waitsForContent]);
 
