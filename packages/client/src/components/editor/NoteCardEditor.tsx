@@ -42,6 +42,7 @@ import {
 } from "#/state/versions.ts";
 import { isPhoneLayout } from "#/utils/phoneSheets.ts";
 import { placedImageAlts, placeImages } from "#/utils/placeImages.ts";
+import { type AutoSave, createAutoSave, type NoteText } from "./autoSave.ts";
 import { getEditorMarkdown } from "./MilkdownEditor.tsx";
 import { NoteEditor } from "./NoteEditor.tsx";
 
@@ -93,7 +94,6 @@ export function NoteCardEditor({
   const agreementRef = useRef(agreement);
   agreementRef.current = agreement;
   const [editor, setEditor] = useState<Editor | null>(null);
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Record the original state for the version history (set one time on mount,
   // and the images when they arrive).
   const beforeRef = useRef<NoteBefore>({
@@ -102,23 +102,12 @@ export function NoteCardEditor({
     images: null,
   });
 
-  // Record what we really saved, NOT the snapshot of the prop at mount. If a WS
-  // `note:updated` event arrives during an edit, `note.title` becomes the new
-  // server value, and a naive `title !== note.title` guard would fire a save
-  // that does nothing (or that overwrites with old data). A comparison against
-  // savedRef means that we only write when the local state is different from
-  // what we sent last.
-  const savedTitleRef = useRef(note.title);
-  const savedContentRef = useRef(note.content);
-
-  const savedRef = useRef(false);
-
   /**
    * Each save of the content of the editor goes through here. Thus, the
    * document records each text that it sent, and each save that arrived.
    */
   const saveText = useCallback(
-    (title: string, content: string) => {
+    ({ title, content }: NoteText) => {
       const records = agreementRef.current;
       records.claim(content);
       void updateStoredNote(note.id, { title, content }).then((saved) => {
@@ -127,6 +116,19 @@ export function NoteCardEditor({
     },
     [note.id],
   );
+  const saveTextRef = useRef(saveText);
+  saveTextRef.current = saveText;
+
+  // The auto-save compares with what the editor saved last, NOT with the prop.
+  // If a WS `note:updated` event arrives during an edit, `note.title` becomes
+  // the new server value, and a comparison with it would send a save that does
+  // nothing, or that writes old data.
+  const autoSaveRef = useRef<AutoSave | null>(null);
+  autoSaveRef.current ??= createAutoSave(
+    { title: note.title, content: note.content },
+    (text) => saveTextRef.current(text),
+  );
+  const autoSave = autoSaveRef.current;
 
   const maybeSaveVersion = () => {
     const version = versionToKeep(note.id, beforeRef.current, title, content);
@@ -140,36 +142,20 @@ export function NoteCardEditor({
 
   const saveAndCloseRef = useRef<() => void>(() => {});
   saveAndCloseRef.current = () => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    if (
-      title !== savedTitleRef.current ||
-      content !== savedContentRef.current
-    ) {
-      savedTitleRef.current = title;
-      savedContentRef.current = content;
-      saveText(title, content);
-    }
+    autoSave.change({ title, content });
+    autoSave.finish();
     maybeSaveVersion();
-    savedRef.current = true;
     onClose();
   };
   const saveAndClose = () => saveAndCloseRef.current();
 
   // The text that waits for the auto-save goes now. Nothing goes after a save
-  // and close.
+  // and close. The text of the last render, because the effect that reports a
+  // change can run after this.
   const saveWaiting = useCallback(() => {
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    if (
-      savedRef.current ||
-      (titleRef.current === savedTitleRef.current &&
-        contentRef.current === savedContentRef.current)
-    ) {
-      return;
-    }
-    savedTitleRef.current = titleRef.current;
-    savedContentRef.current = contentRef.current;
-    saveText(titleRef.current, contentRef.current);
-  }, [saveText]);
+    autoSave.change({ title: titleRef.current, content: contentRef.current });
+    autoSave.flush();
+  }, [autoSave]);
 
   // A close that only clears `editingNoteId` (a backdrop click, Back, a
   // different note that opens) saves the waiting text before the render of
@@ -192,7 +178,7 @@ export function NoteCardEditor({
   useLayoutEffect(() => {
     return () => {
       saveWaiting();
-      if (savedRef.current) return;
+      if (autoSave.finished) return;
       // Save a version if the note changed during this editing session.
       const version = versionToKeep(
         note.id,
@@ -202,7 +188,7 @@ export function NoteCardEditor({
       );
       if (version) void recordVersion(note.id, version);
     };
-  }, [note.id, saveWaiting]);
+  }, [note.id, saveWaiting, autoSave]);
 
   // Escape saves and closes. The version panel and all pickers opened from
   // inside the editor register after this one, and take the key first. Thus, a
@@ -246,15 +232,8 @@ export function NoteCardEditor({
 
   // Auto-save on each change of the title or the content.
   useEffect(() => {
-    if (title === savedTitleRef.current && content === savedContentRef.current)
-      return;
-    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-    saveTimeoutRef.current = setTimeout(() => {
-      savedTitleRef.current = title;
-      savedContentRef.current = content;
-      saveText(title, content);
-    }, 500);
-  }, [title, content, saveText]);
+    autoSave.change({ title, content });
+  }, [title, content, autoSave]);
 
   // A row written from outside the document (an assistant, a script on the REST
   // API, a restored version) is written into it, by one client only, and not
@@ -298,13 +277,21 @@ export function NoteCardEditor({
         records.claim(row.content);
         editor.action(replaceAll(row.content));
         const adopted = getEditorMarkdown(editor);
-        savedContentRef.current = adopted;
+        autoSave.markSaved({ content: adopted });
         setContent(adopted);
       },
       first || !collaborating ? 0 : PEER_RECORD_DELAY_MS,
     );
     return () => clearTimeout(timer);
-  }, [editor, note.id, note.content, note.updatedAt, agreement, collaborating]);
+  }, [
+    editor,
+    note.id,
+    note.content,
+    note.updatedAt,
+    agreement,
+    collaborating,
+    autoSave,
+  ]);
 
   return (
     <>
@@ -328,10 +315,12 @@ export function NoteCardEditor({
             noteId={note.id}
             color={note.color}
             onRestore={(version) => {
+              autoSave.markSaved({
+                title: version.title,
+                content: version.content,
+              });
               setTitle(version.title);
               setContent(version.content);
-              savedTitleRef.current = version.title;
-              savedContentRef.current = version.content;
               // A version from before images were kept leaves them as they are.
               void updateNote(note.id, {
                 title: version.title,
