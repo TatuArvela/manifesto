@@ -116,6 +116,19 @@ describe("NoteInput with an empty draft", () => {
     expect(notes.value[0]).toMatchObject({ title: "", content: "" });
   });
 
+  it("adds one note when Done is pressed again while the sheet fades out", async () => {
+    const done = await openEmptyDraft();
+    done.click();
+    // Preact renders in a microtask. A frame lets the first close show.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    done.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="dialog"]')).toBeNull(),
+    );
+    expect(notes.value).toHaveLength(1);
+  });
+
   it("still discards an empty draft closed with Escape", async () => {
     await openEmptyDraft();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
@@ -178,6 +191,19 @@ describe("NoteInput keeps its draft", () => {
       );
       expect(shown?.value).toBe("Half a thought");
     });
+  });
+
+  it("saves the note one time when Escape is pressed again during the fade", async () => {
+    type(await open(), "Only once");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", repeat: true }),
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role="dialog"]')).toBeNull(),
+    );
+    expect(notes.value).toHaveLength(1);
   });
 
   it("forgets the draft once the note is saved", async () => {

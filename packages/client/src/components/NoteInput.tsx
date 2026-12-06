@@ -254,8 +254,14 @@ export function NoteInput() {
    * backdrop and the back arrow are also how a person who opened the pad
    * accidentally gets out again. A save there would leave a blank note each
    * time.
+   *
+   * Nothing happens while the sheet fades out. The composer still holds the
+   * text then, and each call puts a note with a new id in the queue. Thus, a
+   * second Escape (a held key repeats), or an Escape and a click on the
+   * backdrop, within the fade saved the same note two times.
    */
   const closeModal = (keepEmpty = false) => {
+    if (closing) return;
     // A snapshot at the time of the call. The 150ms close animation makes a
     // window in which a final markdownUpdated of Milkdown (fired on blur) can
     // arrive after this. If the code read the captured state inside the
@@ -286,6 +292,7 @@ export function NoteInput() {
   };
 
   const discardNote = () => {
+    if (closing) return;
     void drafts.takePending();
     openingRef.current++;
     void clearDraft();
