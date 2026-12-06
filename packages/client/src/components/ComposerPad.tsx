@@ -49,6 +49,15 @@ export function useQuips(): { top: string; next: string; cycle: () => void } {
 }
 
 /**
+ * How long the top sheet takes to come off the pad. The editor waits for all of
+ * it, and then grows out of the sheet. Thus, this is also the delay before you
+ * can type. The sheet gets it as `--note-lift-ms`, which the animation in
+ * `styles/composer-pad.css` reads. Thus, the wait and the animation cannot
+ * differ.
+ */
+export const LIFT_MS = 280;
+
+/**
  * The pad of notes from which the composer opens on a wide screen: the top
  * sheet, the sheet behind it that shows the next line, and the base of the
  * stack. Its look is in `styles/composer-pad.css`.
@@ -110,6 +119,7 @@ export function ComposerPad({
           <div
             ref={topSheetRef}
             class={`${topClass} border ${noteColorMap[topColor].bg} ${noteColorMap[topColor].border}`}
+            style={{ "--note-lift-ms": `${LIFT_MS}ms` }}
           >
             <div class="px-5 pt-12 pb-4 text-sm text-neutral-500 dark:text-neutral-300">
               {topLine}
