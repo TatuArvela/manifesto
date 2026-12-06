@@ -43,12 +43,12 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}-chromium-webkit
 
       - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @manifesto/client exec playwright install --with-deps chromium
+        run: pnpm --filter @manifesto/client exec playwright install --with-deps chromium webkit
       - if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm --filter @manifesto/client exec playwright install-deps chromium
+        run: pnpm --filter @manifesto/client exec playwright install-deps chromium webkit
 
       - run: pnpm lint
       - run: pnpm typecheck
