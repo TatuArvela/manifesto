@@ -2,7 +2,7 @@ import { h, render } from "preact";
 import { useState } from "preact/hooks";
 import { describe, expect, it } from "vitest";
 import "#/styles.css";
-import { Dropdown } from "./Dropdown.tsx";
+import { DROPDOWN_EXIT_MS, Dropdown } from "./Dropdown.tsx";
 
 describe("trigger", () => {
   /** A dropdown whose trigger toggles it, as all callers connect one. */
@@ -209,6 +209,30 @@ describe("trigger state", () => {
     await tick();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
+    render(null, host);
+    host.remove();
+  });
+});
+
+describe("timing", () => {
+  it("plays its transition for as long as the close waits", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    render(
+      h(Dropdown, {
+        open: false,
+        onClose: () => {},
+        trigger: h("button", { type: "button" }, "more"),
+        children: null,
+      }),
+      host,
+    );
+    const panel = host.querySelector(".dropdown-panel") as HTMLElement;
+    const durations = getComputedStyle(panel).transitionDuration.split(", ");
+    expect(durations).toEqual(
+      durations.map(() => `${DROPDOWN_EXIT_MS / 1000}s`),
+    );
+    expect(durations.length).toBeGreaterThan(0);
     render(null, host);
     host.remove();
   });

@@ -123,8 +123,9 @@ read one list, `BOARD_SHORTCUTS` in `hooks/useBoardShortcuts.ts`.
 - **`editingNoteId`** is the only thing that decides if the modal of a card is open. To close it,
   clear the signal. `useCardModal` of `NoteCard` plays the animation and removes the modal.
 - **The motion of a dialog, a sheet and a backdrop** comes from `utils/dialogMotion.ts`
-  (`dialogMotion`, `sheetMotion`, `backdropMotion`). The code that removes one waits
-  `DIALOG_EXIT_MS`, never its own number. Each of seven files had its own copy of the 150 ms, and
+  (`dialogMotion`, `sheetMotion`, `backdropMotion`, and `cardSheetMotion` / `cardBackdropMotion`
+  for the editor of a card). The code that removes one waits `DIALOG_EXIT_MS` or `CARD_FADE_MS`,
+  never its own number. Each of seven files had its own copy of the 150 ms, and
   only a comment kept it equal to the `duration-150` class.
 - **Text buttons** get their classes from `buttonClass(tone, size)` in `buttonClasses.ts`. Never
   write their own class string. If you do, the variants become different again (there were a dozen
