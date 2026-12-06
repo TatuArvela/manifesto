@@ -57,14 +57,17 @@ describe("writes to the attachments of a note", () => {
   it("writes nothing, and says so, when the attachments cannot be got", async () => {
     const created = await createNoteOrFail({ images: [PNG] });
     asListed(created.id);
-    vi.spyOn(currentStorage, "value", "get").mockReturnValue({
-      loadImages: vi.fn(async () => {
-        throw new Error("offline");
-      }),
-    } as never);
-
-    expect(await addImages(created.id, [GIF])).toBe(false);
-    expect(await removeImage(created.id, 0)).toBe(false);
+    // Only the load fails. A fake in place of the whole storage stayed after
+    // the test, and the next `createNote` of the file failed.
+    const load = vi
+      .spyOn(currentStorage.value, "loadImages")
+      .mockRejectedValue(new Error("offline"));
+    try {
+      expect(await addImages(created.id, [GIF])).toBe(false);
+      expect(await removeImage(created.id, 0)).toBe(false);
+    } finally {
+      load.mockRestore();
+    }
     const note = notes.value.find((n) => n.id === created.id);
     expect(note?.images).toEqual([]);
     expect(note?.imageCount).toBe(1);
