@@ -106,6 +106,12 @@ export function useViewTransition(
       return;
     }
     const board = boardRef.current;
+    // A new view starts at its top, also with animations off. The board stays
+    // mounted across views (see the hook's doc), so it kept the scroll of the
+    // old view, and a short view opened past its end. Before the measure
+    // below: the old places are screen rectangles, so a card on both boards
+    // moves from where it was seen to its place at the top.
+    if (board) board.scrollTop = 0;
     const content = contentRef.current;
     const was = before.current;
     if (!board || !content || !was || !animations.peek()) return;
