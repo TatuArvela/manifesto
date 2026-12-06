@@ -87,17 +87,17 @@ pnpm typecheck        # TypeScript check all packages
 pnpm test             # Run all tests (Vitest)
 ```
 
-The browser project of the client uses real Chromium. Thus, a new clone needs the browser binary one
-time: `pnpm --filter @manifesto/client exec playwright install --with-deps chromium`. CI gates on
-exactly `lint`, `typecheck`, `test`, and then both builds. For a PR, it also gates on its title and
-commit subjects (`scripts/check-titles.mjs`, which `pnpm install` also installs as the `commit-msg`
-hook).
+The browser projects of the client use real Chromium and WebKit. Thus, a new clone needs the browser
+binaries one time: `pnpm --filter @manifesto/client exec playwright install --with-deps chromium
+webkit`. CI gates on exactly `lint`, `typecheck`, `test`, and then both builds. For a PR, it also
+gates on its title and commit subjects (`scripts/check-titles.mjs`, which `pnpm install` also
+installs as the `commit-msg` hook).
 
 To run a script for one package: `pnpm --filter @manifesto/<client|server|shared> <script>`.
 
 To run one test file: `pnpm --filter @manifesto/client exec vitest run src/path/to/file.test.ts`
-(the packages have no `vitest` script; `exec` reaches the binary). Add `--project node` or
-`--project browser` to run only one of the two test projects of the client.
+(the packages have no `vitest` script; `exec` reaches the binary). Add `--project node`,
+`--project browser` or `--project webkit` to run only one of the three test projects of the client.
 
 ## Architecture
 
@@ -179,6 +179,9 @@ files.
   `.browser` name when it needs a DOM (real CSS, `localStorage`, history, an iframe, DOMPurify). This
   keeps the pure majority (parsers, mergers, schedulers, formatters) fast. The suite of the server
   runs only in Node.
+- A third project, `webkit`, runs the browser tests of the editor and the composer again in WebKit
+  (its `include` in `vite.config.ts`), because most of their bugs were on an iPhone. A new browser
+  test there runs in both engines.
 - `packages/shared` has its own Node suite. A test that imports only shared code goes there, next
   to its source, and imports it by path (`./seal.ts`), not through `@manifesto/shared`. The build
   excludes it (`tsconfig.build.json`).
