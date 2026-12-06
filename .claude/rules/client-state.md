@@ -17,6 +17,11 @@ The state is in `packages/client/src/state/`, and uses @preact/signals.
 (`createNote`, `updateNote`, `deleteNote`, `loadNotes`, `importNotes`, `ensureImages`).
 
 - `actions.ts` builds the user-level actions on it (trash, archive, pin, tags, bulk, reorder).
+- `noteImages.ts` contains each write to the attachments of a note (`addImages`, `removeImage`,
+  `describeImage`). A write sends the full list, and the server takes it as the full set. Thus,
+  each write starts from `ensureImages`, never from `note.images`, which a server listing leaves
+  empty. A new write to `images` goes in this file. When the editor built the list itself, a paste
+  in a note that had just opened deleted all its other attachments.
 - `views.ts` contains the computed views (`filteredNotes`, `sortedNotes`, `allTags`).
 - `selection.ts`, `ordering.ts` and `exportNotes.ts` contain the other parts.
 
