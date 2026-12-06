@@ -195,6 +195,11 @@ describe("NoteInput keeps its draft", () => {
 
   it("saves the note one time when Escape is pressed again during the fade", async () => {
     type(await open(), "Only once");
+    // The composer has the text when its draft has it.
+    await vi.waitFor(async () => {
+      await flushDraft();
+      expect((await loadDraft())?.title).toBe("Only once");
+    });
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await new Promise((resolve) => requestAnimationFrame(resolve));
     document.dispatchEvent(
