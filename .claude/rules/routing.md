@@ -44,7 +44,10 @@ later). The effect records the position of each card. It also puts an inert copy
 copy that are also on the new board.
 
 The animation moves the content in place. Do not remount it with a `key`, because that deletes the
-measurements of the masonry grid. The animation starts from a layout effect. If it starts after
+measurements of the masonry grid. Because the board stays, it also keeps its scroll. Thus, the layout
+effect sets the scroll of the board to the top for each new view or tag, also with animations off,
+and before it measures the new cards. The old places are screen rectangles, so a note on both boards
+moves from where it was seen to its new place at the top. Back does not give back the old scroll. The animation starts from a layout effect. If it starts after
 paint, the new view shows fully for one frame first. `App` calls the hook after `usePaneSlide`.
 Thus, if a sidebar opens in the same change, the sidebar starts from closed when the code measures
 the cards. The `.no-motion` override in `styles/appearance.css` does not apply to a Web Animation.

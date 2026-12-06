@@ -137,6 +137,27 @@ describe("useViewTransition", () => {
     expect(label().getAnimations()).toHaveLength(0);
     expect(ghosts()).toHaveLength(0);
   });
+
+  // The board stays mounted across views, and kept the scroll of the old one.
+  for (const motion of [true, false]) {
+    it(`starts a new view at its top (animations ${motion ? "on" : "off"})`, async () => {
+      animations.value = motion;
+      await act(() => render(<Board />, host));
+      const board = defined(host.querySelector("main") ?? undefined);
+      view().style.paddingBottom = "2000px";
+      board.scrollTop = 500;
+      expect(board.scrollTop).toBe(500);
+      await act(() => {
+        activeView.value = "search";
+      });
+      expect(board.scrollTop).toBe(0);
+      board.scrollTop = 300;
+      await act(() => {
+        activeTag.value = "work";
+      });
+      expect(board.scrollTop).toBe(0);
+    });
+  }
 });
 
 function Shell({ open }: { open: boolean }) {
