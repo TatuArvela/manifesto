@@ -472,7 +472,8 @@ export default defineConfig(({ mode }) => {
       brandLogos(branding),
     ],
     test: {
-      // Two projects, selected by filename. Most of what we test is pure
+      // Two projects, selected by filename, and a third that runs some of the
+      // browser tests again in WebKit (see below). Most of what we test is pure
       // (parsers, mergers, schedulers, formatters), and when those ran through
       // Playwright, each run cost a browser launch for nothing. A test that
       // needs a DOM (real CSS, `localStorage`, history, an iframe, DOMPurify)
@@ -499,6 +500,29 @@ export default defineConfig(({ mode }) => {
               provider: playwright(),
               headless: true,
               instances: [{ browser: "chromium" }],
+            },
+          },
+        },
+        {
+          // The editor and the composer again, in WebKit. Most of their bugs
+          // were on an iPhone (the keyboard, the scroll of a long note), and
+          // Chromium shares none of the engine of Safari. Only these files,
+          // because a full second run doubles the time of the suite.
+          extends: true,
+          test: {
+            name: "webkit",
+            include: [
+              "src/components/editor/**/*.browser.test.{ts,tsx}",
+              "src/extensions/**/*.browser.test.{ts,tsx}",
+              "src/components/NoteInput.browser.test.tsx",
+              "src/components/ComposerPad.browser.test.tsx",
+            ],
+            setupFiles: ["src/test/browserTestSetup.ts"],
+            browser: {
+              enabled: true,
+              provider: playwright(),
+              headless: true,
+              instances: [{ browser: "webkit" }],
             },
           },
         },
