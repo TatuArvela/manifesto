@@ -125,6 +125,17 @@ desktop, the list keeps no space for it. Thus, the text extends over the padding
 width of the gutter, and adds padding back (`styles/task-list.css`). If you remove this, the handle
 is fully cut off, and nothing fails.
 
+## Raw mode
+
+Raw mode edits the markdown in a textarea, while the document stays in the hidden rich editor.
+`RawSync` (`components/editor/rawSync.ts`) keeps the two the same in both directions, one push and
+one pull in each frame. `MilkdownEditor` only connects it to the editor.
+
+- Never write the textarea over the full document when raw mode closes. In collab, that reverts
+  what a collaborator wrote in the meantime. The pushes in each frame carry the edits.
+- `RawSync` has no Milkdown and no DOM. It gets the document through `RawSyncDocument` and its frames
+  from options. Thus, `rawSync.test.ts` runs in Node. Add a case there for a change to the sync.
+
 ## Markdown output
 
 `MilkdownEditor` reads markdown through `getMarkdown()`. Then it changes the result
@@ -176,6 +187,8 @@ is only behind:
 - It also records the `updatedAt` of the last save that arrived.
 - `NoteCardEditor` writes an unclaimed, newer row into the document. Only the client with the lowest
   awareness id does this.
+- `judgeRow` (in the same file) makes this decision, and `NoteCardEditor` only applies it. A change
+  to when a row is adopted goes there, with a case in `contentAgreement.test.ts`, which runs in Node.
 
 Each save of the text of the editor goes through its `saveText`. If not, that text is not claimed.
 It then comes back as an outside write, over text typed later.

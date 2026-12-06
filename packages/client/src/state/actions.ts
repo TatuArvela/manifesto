@@ -1,9 +1,4 @@
-import {
-  imageAltsOf,
-  isTagWithin,
-  type Note,
-  type NoteColor,
-} from "@manifesto/shared";
+import { isTagWithin, type Note, type NoteColor } from "@manifesto/shared";
 import { signal } from "@preact/signals";
 import { sortChecklistByDate } from "#/utils/itemDate.ts";
 import {
@@ -13,13 +8,7 @@ import {
   uncheckAllItems,
 } from "#/utils/markdown.ts";
 import { asBatch, type Batch } from "./failures.ts";
-import {
-  allNotes,
-  deleteNote,
-  ensureImages,
-  notes,
-  updateNote,
-} from "./notesStore.ts";
+import { allNotes, deleteNote, notes, updateNote } from "./notesStore.ts";
 import {
   byPosition,
   headPosition,
@@ -509,30 +498,6 @@ export async function moveNoteBy(
 }
 
 // --- Checklists ---
-
-/**
- * Gives one of the images of a note its description, or removes it with "". The
- * code finds the image by its reference, because a different writer can have
- * moved it. If it was removed in the meantime, the code does not change it.
- */
-export async function describeImage(
-  id: string,
-  image: string,
-  alt: string,
-): Promise<boolean> {
-  // The descriptions are written with the list. Thus, the list must be
-  // complete.
-  const images = await ensureImages(id);
-  const note = notes.value.find((n) => n.id === id);
-  const index = images?.indexOf(image) ?? -1;
-  if (!images || !note || index === -1) return false;
-  const alts = imageAltsOf({ images, imageAlts: note.imageAlts ?? [] });
-  alts[index] = alt;
-  return updateNote(id, {
-    images,
-    imageAlts: alts.some((a) => a !== "") ? alts : [],
-  });
-}
 
 export async function deleteCheckedItems(id: string) {
   const note = notes.value.find((n) => n.id === id);

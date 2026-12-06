@@ -1,3 +1,5 @@
+import { backdropMotion } from "#/utils/dialogMotion.ts";
+
 interface BackdropProps {
   /**
    * A press outside the dialog. Escape belongs to the dialog, through
@@ -29,7 +31,7 @@ export function Backdrop({
     // biome-ignore lint/a11y/noStaticElementInteractions: backdrop dismiss
     // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop dismiss
     <div
-      class={`fixed inset-0 ${deep ? "bg-black/90" : "bg-black/50"} transition-opacity duration-150 ${closing ? "opacity-0" : "animate-fade-in"} ${extra}`}
+      class={`fixed inset-0 ${deep ? "bg-black/90" : "bg-black/50"} ${backdropMotion(closing === true)} ${extra}`}
       onClick={onDismiss}
     />
   );

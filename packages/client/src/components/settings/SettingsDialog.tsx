@@ -9,6 +9,7 @@ import { currentUser, isServerMode } from "#/state/account/auth.ts";
 import { twoFactorStatus } from "#/state/account/twoFactor.ts";
 import { availableUpdate } from "#/state/admin.ts";
 import { type SettingsTab, settingsTab, showSettings } from "#/state/ui.ts";
+import { DIALOG_EXIT_MS, dialogMotion } from "#/utils/dialogMotion.ts";
 import { AboutSettings } from "./AboutSettings.tsx";
 import { AccountSettings, hasOwnPassword } from "./AccountSettings.tsx";
 import { ActivitySettings } from "./ActivitySettings.tsx";
@@ -36,14 +37,11 @@ import {
 } from "./settingsIndex.ts";
 import { WebhooksSettings } from "./WebhooksSettings.tsx";
 
-/**
- * The duration of the exit of the modal. It agrees with the `duration-150`
- * classes below.
- */
-const CLOSE_MS = 150;
-
 export function SettingsDialog() {
-  const { shown, leaving } = usePresence(showSettings.value || null, CLOSE_MS);
+  const { shown, leaving } = usePresence(
+    showSettings.value || null,
+    DIALOG_EXIT_MS,
+  );
   const isOpen = showSettings.value;
 
   const handleClose = () => {
@@ -138,7 +136,7 @@ export function SettingsDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-dialog-title"
-        class={`fixed inset-0 layer-sheet flex items-center justify-center sm:p-6 pointer-events-none transition-all duration-150 ${leaving ? "opacity-0 scale-95" : "animate-scale-in"}`}
+        class={`fixed inset-0 layer-sheet flex items-center justify-center sm:p-6 pointer-events-none ${dialogMotion(leaving)}`}
       >
         <div class="pointer-events-auto flex flex-col sm:flex-row w-full h-full sm:h-[min(42rem,100%)] sm:max-w-3xl overflow-hidden sm:rounded-2xl bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-2xl sm:border border-neutral-200 dark:border-neutral-700">
           <aside class="flex flex-col shrink-0 sm:w-64 bg-neutral-50 dark:bg-neutral-900/40 border-b sm:border-b-0 sm:border-r border-neutral-200 dark:border-neutral-700">

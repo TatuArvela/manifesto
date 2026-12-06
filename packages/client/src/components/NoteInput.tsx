@@ -26,6 +26,7 @@ import {
 } from "#/state/prefs.ts";
 import { activeView, newNoteRequested, showError } from "#/state/ui.ts";
 import { queueNote } from "#/state/unsentNotes.ts";
+import { DIALOG_EXIT_MS, sheetMotion } from "#/utils/dialogMotion.ts";
 import { extractUrls } from "#/utils/linkPreview.ts";
 import { isMorphSource, morphIn, viewportSize } from "#/utils/morph.ts";
 import type { RectLike } from "#/utils/morphPath.ts";
@@ -46,8 +47,6 @@ import { NoteSheet } from "./NoteSheet.tsx";
  * type.
  */
 const LIFT_MS = 280;
-/** The fade-out of the editor. */
-const CLOSE_MS = 150;
 
 /**
  * Downloads the unsaved contents of the composer as the JSON of a note. The
@@ -242,7 +241,7 @@ export function NoteInput() {
     // When the sheet faded in, the sheet behind it, which then had a different
     // CTA, showed through the transparent sheet.
     quips.cycle();
-    after(CLOSE_MS, () => {
+    after(DIALOG_EXIT_MS, () => {
       reset();
       setClosing(false);
       setExpanded(false);
@@ -411,7 +410,7 @@ export function NoteInput() {
           dialogRef={modalRef}
           panelRef={panelRef}
           layer="layer-sheet"
-          motion={`transition-all duration-150 ${closing ? "opacity-0 sm:scale-95" : morphing ? "" : "max-sm:animate-fade-in sm:animate-scale-in"}`}
+          motion={sheetMotion(closing, !morphing)}
           backdrop={
             <Backdrop
               onDismiss={() => closeModal()}
