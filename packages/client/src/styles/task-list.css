@@ -25,6 +25,7 @@
   --task-handle-gutter: 1.1em;
   --task-delete-size: 1.2em;
   --task-delete-gutter: 1.4em;
+  --task-check-size: 1rem;
 }
 
 @media (hover: none) {
@@ -33,6 +34,7 @@
     --task-handle-gutter: 2em;
     --task-delete-size: 1.9em;
     --task-delete-gutter: 2.1em;
+    --task-check-size: 1.25rem;
   }
 }
 
@@ -95,8 +97,27 @@
  * and the touch-sized handle and X six pixels below it.
  */
 .milkdown-editor li[data-item-type="task"] > label {
+  position: relative;
   flex-shrink: 0;
-  margin-top: calc((1lh - 1rem) / 2);
+  margin-top: calc((1lh - var(--task-check-size)) / 2);
+}
+
+/*
+ * The box is drawn at 16px, or 20px on a touch screen, and pressed over a
+ * larger box that the label reaches invisibly: half the gap of the rows above
+ * and below, the gap to the text on the right, and a little into the gutter on
+ * the left, short of the drag handle. A 16px target on a phone was hard to hit.
+ */
+.milkdown-editor li[data-item-type="task"] > label::after {
+  content: "";
+  position: absolute;
+  inset: -0.25rem -0.4em -0.25rem -0.125rem;
+}
+
+@media (hover: none) {
+  .milkdown-editor li[data-item-type="task"] > label::after {
+    inset: -0.5rem -0.4em -0.5rem -0.25rem;
+  }
 }
 
 .milkdown-editor li[data-item-type="task"] > .task-item-content {
@@ -105,8 +126,8 @@
 }
 
 .milkdown-editor li[data-item-type="task"] > label input[type="checkbox"] {
-  width: 1rem;
-  height: 1rem;
+  width: var(--task-check-size);
+  height: var(--task-check-size);
   border-radius: 0.25rem;
   appearance: none;
   border: 2px solid var(--color-neutral-500);

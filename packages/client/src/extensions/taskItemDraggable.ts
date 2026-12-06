@@ -55,7 +55,11 @@ const createTaskItemView: NodeViewConstructor = (node, view, getPos) => {
   checkbox.type = "checkbox";
   // Named by the item's own text; the label around it holds only the box.
   checkbox.setAttribute("aria-labelledby", content.id);
-  checkbox.addEventListener("mousedown", (event) => event.preventDefault());
+  // On the label, not only the box: the label reaches invisibly around the box
+  // (`styles/task-list.css`), and a press there must not move the caret either.
+  checkboxWrapper.addEventListener("mousedown", (event) =>
+    event.preventDefault(),
+  );
   checkbox.addEventListener("change", (event) => {
     if (!view.editable) {
       checkbox.checked = !checkbox.checked;
