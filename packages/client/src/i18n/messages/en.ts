@@ -414,6 +414,9 @@ export const en = {
   "format.tableDeleteRow": "Remove row",
   "format.tableDeleteColumn": "Remove column",
   "format.tableDelete": "Remove table",
+  "format.tableHeader": "Header",
+  "format.tableHeaderOff": "Turn off the header row",
+  "format.tableHeaderOn": "Use the first row as the header",
 
   // Version history
   "versions.title": "Version history",

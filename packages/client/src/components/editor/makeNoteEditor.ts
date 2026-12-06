@@ -25,6 +25,7 @@ import { itemDatesPlugin } from "#/extensions/itemDates.ts";
 import { linkTooltip } from "#/extensions/linkTooltip.ts";
 import { manifestoInlineMarks } from "#/extensions/manifestoInlineMarks.ts";
 import { tableBar } from "#/extensions/tableBar.ts";
+import { tableHeadless } from "#/extensions/tableHeadless.ts";
 import { taskItemDraggable } from "#/extensions/taskItemDraggable.ts";
 import { t } from "#/i18n/index.ts";
 
@@ -96,6 +97,7 @@ export function makeNoteEditor(
     .use(itemDatesPlugin)
     .use(linkTooltip)
     .use(tableBar)
+    .use(tableHeadless)
     .use(checklistBar)
     .use(documentWatcher(parts.documentChanged));
   editor.use(parts.collab ?? history);
