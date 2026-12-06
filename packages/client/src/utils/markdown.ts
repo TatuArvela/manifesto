@@ -28,6 +28,25 @@ export function parseChecklistLine(line: string): ChecklistLine | null {
 }
 
 /**
+ * The nesting level of each line of a checklist block, from 0, by the indents
+ * of the items above it, not by the count of spaces. One level in the editor
+ * is the width of a box and its gap, however many spaces the Markdown has for
+ * it (two after `- `, four after `1. `, a tab). A line that is not an item
+ * gets the level of the item above it.
+ */
+export function checklistDepths(lines: readonly string[]): number[] {
+  const open: number[] = [];
+  return lines.map((line) => {
+    const item = parseChecklistLine(line);
+    if (!item) return Math.max(0, open.length - 1);
+    const indent = item.indent.length;
+    while ((open.at(-1) ?? -1) >= indent) open.pop();
+    open.push(indent);
+    return open.length - 1;
+  });
+}
+
+/**
  * Writes again the box of a checklist line, and does not change the indent,
  * marker and label.
  */
