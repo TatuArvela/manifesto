@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { Awareness } from "y-protocols/awareness";
 import * as Y from "yjs";
 import {
+  type ContentAgreement,
   contentHash,
+  judgeRow,
   localAgreement,
   sharedAgreement,
 } from "./contentAgreement.ts";
@@ -124,5 +126,77 @@ describe("contentAgreement", () => {
   it("hashes texts apart, trailing newlines aside", () => {
     expect(contentHash("Milk\n\n")).toBe(contentHash("Milk"));
     expect(contentHash("Milk")).not.toBe(contentHash("Milk."));
+  });
+});
+
+describe("judgeRow", () => {
+  /** Records that answer as a case needs. */
+  function records(answers: {
+    outside: boolean;
+    claimed?: boolean;
+    leads?: boolean;
+  }): ContentAgreement {
+    return {
+      claim: () => {},
+      confirm: () => {},
+      isOutside: () => answers.outside,
+      wasClaimed: () => answers.claimed ?? false,
+      leads: () => answers.leads ?? true,
+    };
+  }
+  const row = { content: "Milk, eggs", updatedAt: SAVED_AT };
+
+  it("adopts an outside write, and keeps unsaved document text as a version", () => {
+    expect(judgeRow(records({ outside: true }), row, "Typed")).toEqual({
+      kind: "adopt",
+      keepVersion: true,
+    });
+    expect(
+      judgeRow(records({ outside: true, claimed: true }), row, "Sent"),
+    ).toEqual({ kind: "adopt", keepVersion: false });
+  });
+
+  it("leaves an outside write to the client that leads", () => {
+    expect(
+      judgeRow(records({ outside: true, leads: false }), row, "Typed"),
+    ).toEqual({ kind: "none" });
+  });
+
+  it("starts the records when the row and an unrecorded document agree", () => {
+    expect(judgeRow(records({ outside: false }), row, "Milk, eggs\n")).toEqual({
+      kind: "baseline",
+    });
+  });
+
+  it("does nothing for a row that is only behind the document", () => {
+    expect(
+      judgeRow(records({ outside: false }), row, "Milk, eggs, bread"),
+    ).toEqual({ kind: "none" });
+    expect(
+      judgeRow(records({ outside: false, claimed: true }), row, "Milk, eggs"),
+    ).toEqual({ kind: "none" });
+    expect(
+      judgeRow(records({ outside: false, leads: false }), row, "Milk, eggs"),
+    ).toEqual({ kind: "none" });
+  });
+
+  it("never adopts on the arrival of a synced document that a save made", () => {
+    // The first editor after the sync of collaboration: the document has the
+    // text that this client sent, and the row is the save of it.
+    const shared = recorded();
+    expect(
+      judgeRow(
+        shared,
+        { content: "Milk, eggs", updatedAt: SAVED_AT },
+        "Milk, eggs",
+      ),
+    ).toEqual({ kind: "none" });
+  });
+
+  it("adopts a newer row that no editor sent, with real records", () => {
+    const shared = recorded();
+    expect(
+      judgeRow(shared, { content: "From MCP", updatedAt: LATER }, "Milk, eggs"),
+    ).toEqual({ kind: "adopt", keepVersion: false });
   });
 });

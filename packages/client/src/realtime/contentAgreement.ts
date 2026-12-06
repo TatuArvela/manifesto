@@ -57,6 +57,43 @@ export interface RowContent {
 }
 
 /**
+ * What an editor does with the row of its note, which it compares with the
+ * text of its document.
+ *
+ * - `none`: the row came from the document, is only behind it, or a different
+ *   client leads.
+ * - `baseline`: the row and the document agree, and the document has no records
+ *   yet (a document from before them). The editor claims the row and confirms
+ *   it. Thus, the records start here.
+ * - `adopt`: the row was written from outside the document (an assistant, a
+ *   script on the REST API, a restored version), and this client leads. The
+ *   editor writes the row into the document. With `keepVersion`, the document
+ *   also contained text that was never saved, and the editor first keeps that
+ *   text as a version.
+ */
+export type RowVerdict =
+  | { kind: "none" }
+  | { kind: "baseline" }
+  | { kind: "adopt"; keepVersion: boolean };
+
+export function judgeRow(
+  records: ContentAgreement,
+  row: RowContent,
+  documentText: string,
+): RowVerdict {
+  if (!records.isOutside(row, documentText)) {
+    if (records.wasClaimed(documentText) || !records.leads()) {
+      return { kind: "none" };
+    }
+    return documentText.trimEnd() === row.content.trimEnd()
+      ? { kind: "baseline" }
+      : { kind: "none" };
+  }
+  if (!records.leads()) return { kind: "none" };
+  return { kind: "adopt", keepVersion: !records.wasClaimed(documentText) };
+}
+
+/**
  * Sufficient claims to cover the saves that are still in progress, and the
  * saves that failed while offline since the last save that arrived, which
  * `savedAt` covers anyway.

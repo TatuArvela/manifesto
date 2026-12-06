@@ -187,6 +187,8 @@ is only behind:
 - It also records the `updatedAt` of the last save that arrived.
 - `NoteCardEditor` writes an unclaimed, newer row into the document. Only the client with the lowest
   awareness id does this.
+- `judgeRow` (in the same file) makes this decision, and `NoteCardEditor` only applies it. A change
+  to when a row is adopted goes there, with a case in `contentAgreement.test.ts`, which runs in Node.
 
 Each save of the text of the editor goes through its `saveText`. If not, that text is not claimed.
 It then comes back as an outside write, over text typed later.
