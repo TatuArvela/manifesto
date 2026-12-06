@@ -102,15 +102,17 @@ export function ContentPreview({
                     {/* The box is drawn at 16px and pressed at 24px (WCAG
                         2.5.8): the label around it reaches 4px further on
                         each side, and its negative margin keeps the row as
-                        it was. A press on it stops here, not at the card. */}
+                        it was. On a touch screen, the box is 20px and the
+                        target 36px, because 24px was hard to hit with a
+                        finger. A press on it stops here, not at the card. */}
                     {/* biome-ignore lint/a11y/useKeyWithClickEvents: the keys are the input's own; this only keeps a press from the card */}
                     <label
-                      class={`-mx-1 -mb-1 -mt-0.5 p-1 shrink-0 ${readOnly ? "cursor-default" : "cursor-pointer"}`}
+                      class={`-mx-1 -mb-1 -mt-0.5 p-1 touch:-mx-2 touch:-mb-2 touch:-mt-2 touch:p-2 shrink-0 ${readOnly ? "cursor-default" : "cursor-pointer"}`}
                       onClick={(e) => e.stopPropagation()}
                     >
                       <input
                         type="checkbox"
-                        class={`block w-4 h-4 rounded appearance-none border-2 border-neutral-500 dark:border-neutral-400 transition-colors checkbox-custom ${readOnly ? "cursor-default" : "cursor-pointer hover:border-neutral-600 dark:hover:border-neutral-300"}`}
+                        class={`block w-4 h-4 touch:w-5 touch:h-5 rounded appearance-none border-2 border-neutral-500 dark:border-neutral-400 transition-colors checkbox-custom ${readOnly ? "cursor-default" : "cursor-pointer hover:border-neutral-600 dark:hover:border-neutral-300"}`}
                         checked={item.checked}
                         disabled={readOnly}
                         aria-labelledby={`${id}-${lineIndex}`}

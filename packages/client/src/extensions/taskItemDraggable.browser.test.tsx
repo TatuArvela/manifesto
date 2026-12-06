@@ -86,6 +86,28 @@ describe("a checklist row on a touch screen", () => {
     }
   });
 
+  it("draws the box at 20px, and takes a press a little outside it", async () => {
+    // A 16px box with a 16px target was hard to hit with a finger.
+    await mount("- [ ] Milk\n- [ ] Bread");
+    const [first] = rows();
+    const label = defined(first?.querySelector(":scope > label") ?? undefined);
+    const box = defined(
+      label.querySelector("input") ?? undefined,
+    ).getBoundingClientRect();
+    expect(box.width).toBeCloseTo(20, 0);
+    expect(box.height).toBeCloseTo(20, 0);
+
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    for (const [px, py] of [
+      [x, box.top - 6],
+      [x, box.bottom + 6],
+      [box.right + 4, y],
+    ] as const) {
+      expect(document.elementFromPoint(px, py)?.closest("label")).toBe(label);
+    }
+  });
+
   it("keeps a drag from its handle away from the scroller", async () => {
     await mount("- [ ] Milk");
     const handle = rows()[0]?.querySelector(".task-item-drag-handle");
