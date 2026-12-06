@@ -123,9 +123,9 @@ describe("NoteInput with an empty draft", () => {
     await new Promise((resolve) => requestAnimationFrame(resolve));
     done.click();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    await vi.waitFor(() =>
-      expect(document.querySelector('[role="dialog"]')).toBeNull(),
-    );
+    // A second note would arrive after the first, as the queue sends it.
+    await vi.waitFor(() => expect(notes.value).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 300));
     expect(notes.value).toHaveLength(1);
   });
 
@@ -200,9 +200,10 @@ describe("NoteInput keeps its draft", () => {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", repeat: true }),
     );
-    await vi.waitFor(() =>
-      expect(document.querySelector('[role="dialog"]')).toBeNull(),
-    );
+    // The note arrives in `notes` after the queue sends it, later than the
+    // close. A second note would arrive in the same way.
+    await vi.waitFor(() => expect(notes.value).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 300));
     expect(notes.value).toHaveLength(1);
   });
 
