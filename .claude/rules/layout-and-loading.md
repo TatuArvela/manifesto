@@ -194,6 +194,11 @@ screen is the toolbar under the note. The viewport meta tag tells Chrome on Andr
 ignores it. Each element that must show over an open note belongs outside `.app-shell` (the dialogs,
 toasts and banners of App are there).
 
+The new-note button of a phone (the FAB in `NoteInput`) is a portal to the end of `<body>`, outside
+`.app-shell` and outside the scroller of the board. Inside the scroller, a tap on it during a scroll
+on iOS went to the card under it. The shell is `fixed`, and thus a stacking context, so a held card
+(`z-index: 20`) inside it can no longer be drawn over the button.
+
 ## The sheet aside
 
 On a wide screen, `NoteSheet` also gives its content a place adjacent to the panel. The `SheetAside`

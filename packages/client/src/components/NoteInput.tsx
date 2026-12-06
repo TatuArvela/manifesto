@@ -1,5 +1,6 @@
 import type { NoteColor } from "@manifesto/shared";
 import { Plus } from "lucide-preact";
+import { createPortal } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { ulid } from "ulid";
 import { useColumnWidth } from "#/hooks/useColumnWidth.ts";
@@ -391,19 +392,26 @@ export function NoteInput() {
         onOpen={() => !expanded && !lifting && openModal("pad")}
       />
 
-      {/* Mobile FAB: opens the same create-note modal as the stack */}
-      {!expanded && (
-        <button
-          ref={fabRef}
-          type="button"
-          class="md:hidden fixed right-5 layer-fab w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-lg flex items-center justify-center transition-colors"
-          style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
-          onClick={() => openModal("button")}
-          aria-label={t("nav.newNote")}
-        >
-          <Plus class="w-7 h-7" />
-        </button>
-      )}
+      {/* Mobile FAB: opens the same create-note modal as the stack. It is a
+          portal to the end of the page, outside `.app-shell`. Inside the
+          scroller of the board, a tap on it during a scroll on iOS went to
+          the card under it, and a held card (its own `z-index: 20`) was
+          drawn over it. `touch-action` keeps a press on it from starting a
+          pan or a zoom. */}
+      {!expanded &&
+        createPortal(
+          <button
+            ref={fabRef}
+            type="button"
+            class="md:hidden fixed right-5 layer-fab w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-lg flex items-center justify-center transition-colors touch-manipulation"
+            style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+            onClick={() => openModal("button")}
+            aria-label={t("nav.newNote")}
+          >
+            <Plus class="w-7 h-7" />
+          </button>,
+          document.body,
+        )}
 
       {open && (
         <NoteSheet
