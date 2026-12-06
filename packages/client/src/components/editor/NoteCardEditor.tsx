@@ -20,6 +20,7 @@ import { useEscapeStack } from "#/hooks/useEscapeStack.ts";
 import { useVersionsPanel } from "#/hooks/useVersionsPanel.ts";
 import { formatDateTime, t } from "#/i18n/index.ts";
 import {
+  judgeRow,
   localAgreement,
   sharedAgreement,
 } from "#/realtime/contentAgreement.ts";
@@ -243,18 +244,14 @@ export function NoteCardEditor({
         if (!row) return;
         const records = agreementRef.current;
         const documentText = getEditorMarkdown(editor);
-        if (!records.isOutside(row, documentText)) {
-          if (records.wasClaimed(documentText) || !records.leads()) return;
-          // The row and the document agree. A document from before the records
-          // starts to keep them here.
-          if (documentText.trimEnd() === row.content.trimEnd()) {
-            records.claim(row.content);
-            records.confirm(row.updatedAt);
-          }
+        const verdict = judgeRow(records, row, documentText);
+        if (verdict.kind === "none") return;
+        if (verdict.kind === "baseline") {
+          records.claim(row.content);
+          records.confirm(row.updatedAt);
           return;
         }
-        if (!records.leads()) return;
-        if (!records.wasClaimed(documentText)) {
+        if (verdict.keepVersion) {
           void recordVersion(note.id, {
             title: titleRef.current,
             content: documentText,
