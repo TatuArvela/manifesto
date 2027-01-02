@@ -116,6 +116,19 @@ describe("NoteInput with an empty draft", () => {
     expect(notes.value[0]).toMatchObject({ title: "", content: "" });
   });
 
+  it("adds one note when Done is pressed again while the sheet fades out", async () => {
+    const done = await openEmptyDraft();
+    done.click();
+    // Preact renders in a microtask. A frame lets the first close show.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    done.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    // A second note would arrive after the first, as the queue sends it.
+    await vi.waitFor(() => expect(notes.value).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(notes.value).toHaveLength(1);
+  });
+
   it("still discards an empty draft closed with Escape", async () => {
     await openEmptyDraft();
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
@@ -178,6 +191,25 @@ describe("NoteInput keeps its draft", () => {
       );
       expect(shown?.value).toBe("Half a thought");
     });
+  });
+
+  it("saves the note one time when Escape is pressed again during the fade", async () => {
+    type(await open(), "Only once");
+    // The composer has the text when its draft has it.
+    await vi.waitFor(async () => {
+      await flushDraft();
+      expect((await loadDraft())?.title).toBe("Only once");
+    });
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", repeat: true }),
+    );
+    // The note arrives in `notes` after the queue sends it, later than the
+    // close. A second note would arrive in the same way.
+    await vi.waitFor(() => expect(notes.value).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(notes.value).toHaveLength(1);
   });
 
   it("forgets the draft once the note is saved", async () => {
