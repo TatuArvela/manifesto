@@ -76,3 +76,9 @@ jobs:
           file: packages/server/Dockerfile
           platforms: linux/amd64
           push: false
+          load: true
+          tags: manifesto-server:ci
+
+      # A release whose user has other IDs cannot write to existing volumes.
+      - name: The image takes over the volume of the last release
+        run: scripts/check-image.sh manifesto-server:ci

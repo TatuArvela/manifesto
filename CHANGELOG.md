@@ -3,6 +3,10 @@
 ## [0.10.0](https://github.com/TatuArvela/manifesto/compare/v0.9.0...v0.10.0) (2027-01-02)
 
 
+### Upgrade note
+
+The server image of this release runs as user 101:102, not 100:101 as all releases before it. It cannot write to a volume from 0.9.0 or older, and stops with `attempt to write a readonly database`. Use a later release, or set `user: "100:101"` on the service. See [Who owns the data](https://github.com/TatuArvela/manifesto/blob/main/docs/specification/server/deployment.md#who-owns-the-data), also if you started on an empty volume with this release.
+
 ### Features
 
 * **client:** a table can have no header row ([#220](https://github.com/TatuArvela/manifesto/issues/220)) ([3e51fc2](https://github.com/TatuArvela/manifesto/commit/3e51fc2c94a33fa985f3a6fde81019227e28a16e))

@@ -18,6 +18,7 @@ import { startUpdateCheck } from "./jobs/updateCheck.ts";
 import { logger } from "./lib/logger.ts";
 import { createMetricsApp } from "./lib/metricsServer.ts";
 import { createShutdown } from "./lib/shutdown.ts";
+import { StorageAccessError } from "./storage/fileAccess.ts";
 import { createStorage } from "./storage/index.ts";
 import { MigrationRefusedError } from "./storage/migrations.ts";
 import { moveToCurrentKey } from "./storage/serverKey.ts";
@@ -27,9 +28,13 @@ import { attachYjsSocket } from "./ws/yjsSocket.ts";
 
 const cfg = loadConfig();
 const storage = await createStorage(cfg).catch((err: unknown) => {
-  // A database on which this version will not run. The message is plain, with
-  // no stack, because nothing is wrong with the server.
-  if (err instanceof MigrationRefusedError) {
+  // A database on which this version will not run, or files that belong to a
+  // different user. The message is plain, with no stack, because nothing is
+  // wrong with the server.
+  if (
+    err instanceof MigrationRefusedError ||
+    err instanceof StorageAccessError
+  ) {
     logger.error(err.message);
     process.exit(1);
   }
