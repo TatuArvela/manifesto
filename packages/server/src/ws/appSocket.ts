@@ -350,7 +350,19 @@ export function attachAppSocket(deps: AppSocketDeps): () => void {
 
       return {
         async onOpen(_evt, socket) {
-          const identity = await authProvider.authenticate(token);
+          // Nothing awaits this handler. Thus, a rejection here (the database
+          // refused the write that slides the session) stopped the process.
+          // The client reads 1011 as a lost connection, and tries again.
+          let identity: Awaited<ReturnType<typeof authProvider.authenticate>>;
+          try {
+            identity = await authProvider.authenticate(token);
+          } catch (err) {
+            logger.error("WebSocket sign-in failed", {
+              error: err instanceof Error ? err.message : String(err),
+            });
+            socket.close(1011, "Server error");
+            return;
+          }
           // An MCP token is only for `/api/v1/mcp`, and a socket carries notes.
           if (
             !identity ||

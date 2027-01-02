@@ -170,6 +170,25 @@ describe("application WebSocket /api/v1/ws", () => {
     await close(rig);
   });
 
+  it("closes the socket, and keeps running, when the sign-in check fails", async () => {
+    const token = await register(rig, "alice");
+    const { touch } = rig.storage.sessions;
+    rig.storage.sessions.touch = async () => {
+      throw new Error("attempt to write a readonly database");
+    };
+    const { ws } = openSocket(rig.wsUrl, token);
+    const code = await new Promise<number>((resolve) => {
+      ws.once("close", (c) => resolve(c));
+    });
+    expect(code).toBe(1011);
+
+    rig.storage.sessions.touch = touch;
+    const again = openSocket(rig.wsUrl, token);
+    await waitOpen(again.ws);
+    expect(again.ws.readyState).toBe(WebSocket.OPEN);
+    again.ws.close();
+  });
+
   it("rejects connections with no token (closes with 4401)", async () => {
     const { ws } = openSocket(rig.wsUrl, null);
     const closeCode = await new Promise<number>((resolve) => {
