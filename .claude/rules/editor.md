@@ -100,11 +100,11 @@ Custom ProseMirror behavior is in `packages/client/src/extensions/`:
     column).
   - A table without a header is a header row of empty cells, which Markdown can write. Thus, the
     schema and the note format do not change. `toggleHeaderRow` moves the text of the header down
-    into a new first row, or the first row up into an empty header. It refuses to move up the only
-    row under the header. A card does not draw an empty `thead` (`styles/prose.css`). In the editor,
-    `tableHeadless` decorates the table: the row is hidden, thin and dashed while the caret is in
-    the table, and at full height while the caret is in the row. Text typed there makes it a header
-    again.
+    into a new first row, or the first row up into an empty header. When that row is the only one,
+    it puts an empty row in its place. Neither a card (`styles/prose.css`) nor the editor
+    (`tableHeadless`) draws an empty header, and a caret that moves into it goes on past it. Only an
+    empty header that the user just made (a new table) or just emptied is drawn, as any other
+    header, until the caret leaves it. The Header button turns a hidden header on.
 - The bars over the text (`checklistBar`, `tableBar`, `linkTooltip`) are placed inside
   `.milkdown-editor` from screen rectangles. They convert them with `rectInHost` (`hostRect.ts`),
   never with a plain difference. They place themselves when the editor gets focus, which is during

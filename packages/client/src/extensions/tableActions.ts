@@ -71,11 +71,7 @@ export function availableTableActions(state: EditorState): TableAction[] {
   const rowsSelected = rect.bottom - rect.top;
   if (rect.top > 0 && rowsSelected < bodyRows) actions.push("deleteRow");
   if (rect.right - rect.left < rect.map.width) actions.push("deleteColumn");
-  // The first row can go up into an empty header only if a row stays under it.
-  if (!headerRowIsEmpty(rect.table) || bodyRows >= 2) {
-    actions.push("toggleHeaderRow");
-  }
-  actions.push("deleteTable");
+  actions.push("toggleHeaderRow", "deleteTable");
   return actions;
 }
 
@@ -113,7 +109,7 @@ export function addBodyRowAfter(
 /**
  * If each cell of the header row of `table` is empty. Such a table has no
  * header for the reader: a card does not draw the row, and the editor draws it
- * only while the caret is in the table (`tableHeadless.ts`).
+ * only while the caret is in it (`tableHeadless.ts`).
  */
 export function headerRowIsEmpty(table: ProseNode): boolean {
   const header = table.firstChild;
@@ -128,10 +124,41 @@ export function headerRowIsEmpty(table: ProseNode): boolean {
 }
 
 /**
+ * The empty header row that contains the caret: where its table starts, and
+ * where the row ends. Null when the caret is in any other place.
+ */
+export function emptyHeaderOfCaret(
+  state: EditorState,
+): { tablePos: number; rowEnd: number } | null {
+  const { $head } = state.selection;
+  for (let depth = $head.depth; depth > 0; depth--) {
+    if ($head.node(depth).type.name !== "table") continue;
+    if ($head.index(depth) !== 0 || !headerRowIsEmpty($head.node(depth))) {
+      return null;
+    }
+    const tablePos = $head.before(depth);
+    const header = $head.node(depth).child(0);
+    return { tablePos, rowEnd: tablePos + 1 + header.nodeSize };
+  }
+  return null;
+}
+
+/**
+ * If the reader sees a header on `table`, the table of the caret. The caret is
+ * never in an empty header that is not drawn.
+ */
+function headerIsDrawn(state: EditorState, table: ProseNode): boolean {
+  return !headerRowIsEmpty(table) || emptyHeaderOfCaret(state) !== null;
+}
+
+/**
  * Turns the header row off or on, and keeps all text. Off: the text of the
  * header goes down into a new first row, and the header row stays, empty. On:
- * the first row goes up into the empty header row. Each cell keeps its
- * alignment. The caret goes to the first cell of the row that got the text.
+ * the first row goes up into the empty header row, and an empty row takes its
+ * place if it was the only one, because Markdown needs a row there. Each cell keeps its
+ * alignment. The caret goes to the first cell of the row that got the text. An
+ * empty header that is drawn has no text to move. It goes off when the caret
+ * leaves it.
  */
 export function toggleHeaderRow(
   state: EditorState,
@@ -144,6 +171,13 @@ export function toggleHeaderRow(
   }
   const rect = selectedRect(state);
   const { table } = rect;
+  const open = emptyHeaderOfCaret(state);
+  if (open) {
+    const below = Selection.findFrom(state.doc.resolve(open.rowEnd), 1, true);
+    if (!below) return false;
+    dispatch(state.tr.setSelection(below).scrollIntoView());
+    return true;
+  }
   const all: ProseNode[] = [];
   table.forEach((row) => {
     all.push(row);
@@ -157,24 +191,27 @@ export function toggleHeaderRow(
     });
     return cells;
   };
+  const emptied = (row: ProseNode, type: typeof table_cell) => {
+    const cells: ProseNode[] = [];
+    row.forEach((cell) => {
+      const made = type.createAndFill({ alignment: cell.attrs.alignment });
+      if (made) cells.push(made);
+    });
+    return cells;
+  };
   let rows: ProseNode[];
   if (headerRowIsEmpty(table)) {
     const [first, ...rest] = body;
-    if (!first || rest.length === 0) return false;
+    if (!first) return false;
     rows = [
       table_header_row.create(null, remade(first, table_header)),
-      ...rest,
+      ...(rest.length > 0
+        ? rest
+        : [table_row.create(null, emptied(first, table_cell))]),
     ];
   } else {
-    const empty: ProseNode[] = [];
-    header.forEach((cell) => {
-      const made = table_header.createAndFill({
-        alignment: cell.attrs.alignment,
-      });
-      if (made) empty.push(made);
-    });
     rows = [
-      table_header_row.create(null, empty),
+      table_header_row.create(null, emptied(header, table_header)),
       table_row.create(null, remade(header, table_cell)),
       ...body,
     ];
@@ -206,9 +243,9 @@ export function headerToggleKey(
   for (let depth = $from.depth; depth > 0; depth--) {
     const node = $from.node(depth);
     if (node.type.name !== "table") continue;
-    return headerRowIsEmpty(node)
-      ? "format.tableHeaderOn"
-      : "format.tableHeaderOff";
+    return headerIsDrawn(state, node)
+      ? "format.tableHeaderOff"
+      : "format.tableHeaderOn";
   }
   return "format.tableHeaderOff";
 }
