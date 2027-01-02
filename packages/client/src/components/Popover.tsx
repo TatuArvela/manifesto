@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import type { ComponentChildren } from "preact";
 import { createPortal } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
@@ -121,7 +122,10 @@ export function CardPopover({
           has been placed; otherwise it would flash at the top-left corner. */}
       <div
         ref={popoverRef}
-        class={`card-popover fixed layer-popover${leaving ? " pointer-events-none" : ""}`}
+        class={clsx(
+          "card-popover fixed layer-popover",
+          leaving && "pointer-events-none",
+        )}
         data-placed={pos ? "true" : undefined}
         data-leaving={leaving ? "true" : undefined}
         inert={leaving}

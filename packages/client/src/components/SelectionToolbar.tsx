@@ -1,4 +1,5 @@
 import type { NoteColor } from "@manifesto/shared";
+import clsx from "clsx";
 import {
   Archive,
   CheckSquare,
@@ -82,7 +83,10 @@ export function SelectionToolbar({ leaving }: { leaving: boolean }) {
 
   return (
     <div
-      class={`selection-bar absolute inset-0 z-30 shadow-md flex items-center border-b border-neutral-200 dark:border-neutral-700 px-2 sm:px-4 pt-[env(safe-area-inset-top)] bg-blue-600 dark:bg-blue-700 text-white${leaving ? " pointer-events-none" : ""}`}
+      class={clsx(
+        "selection-bar absolute inset-0 z-30 shadow-md flex items-center border-b border-neutral-200 dark:border-neutral-700 px-2 sm:px-4 pt-[env(safe-area-inset-top)] bg-blue-600 dark:bg-blue-700 text-white",
+        leaving && "pointer-events-none",
+      )}
       data-leaving={leaving ? "true" : undefined}
     >
       <div class="flex items-center gap-2 shrink-0">
