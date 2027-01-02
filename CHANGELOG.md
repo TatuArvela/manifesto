@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/TatuArvela/manifesto/compare/v0.10.0...v0.11.0) (2027-01-02)
+
+
+### Features
+
+* **client:** remove a tag from a note on the board ([#248](https://github.com/TatuArvela/manifesto/issues/248)) ([58f347f](https://github.com/TatuArvela/manifesto/commit/58f347f8156ebbfe96e964e20514aeb73ea11785))
+
+
+### Bug Fixes
+
+* **client:** the color, font, tag and menu panels of a card take clicks again ([#245](https://github.com/TatuArvela/manifesto/issues/245)) ([640328d](https://github.com/TatuArvela/manifesto/commit/640328ded9cee7a245b2be03ffb774341b567eab))
+* **server:** the image can write to the volumes of older releases again ([#247](https://github.com/TatuArvela/manifesto/issues/247)) ([15ee8a7](https://github.com/TatuArvela/manifesto/commit/15ee8a70babd46c7b27f230f71976392e77363ac))
+
 ## [0.10.0](https://github.com/TatuArvela/manifesto/compare/v0.9.0...v0.10.0) (2027-01-02)
 
 
