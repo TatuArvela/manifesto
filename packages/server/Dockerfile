@@ -60,6 +60,20 @@ RUN pnpm --filter @manifesto/server deploy --prod --legacy /prod
 FROM node:24.24.0-alpine AS runtime
 WORKDIR /app
 
+# Run as a non-root user so a container escape doesn't write into /etc.
+#
+# The IDs are fixed, and must never change: the files of every existing volume
+# belong to 100:101. They used to be whatever Alpine gave next, and 0.10.0 got
+# 101:102, because a busybox update had added a `klogd` user. That server could
+# not write to its own database. `klogd` is for a system log that this image
+# does not run, so it gives way here, and the upgrade below puts it back under
+# other IDs. If anything else takes 100 or 101, the build fails.
+# scripts/check-image.sh checks the result.
+RUN if getent passwd klogd >/dev/null; then deluser klogd; fi \
+  && if getent group klogd >/dev/null; then delgroup klogd; fi \
+  && addgroup -S -g 101 manifesto \
+  && adduser -S -u 100 -G manifesto manifesto
+
 # Take Alpine's fixes released since the base image was built, and remove the
 # package managers it ships with: the server runs on `node` alone, and npm's
 # own bundled dependencies were the most of what an image scan reported.
@@ -67,9 +81,6 @@ RUN apk upgrade --no-cache \
   && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     /usr/local/bin/yarn /usr/local/bin/yarnpkg
-
-# Run as a non-root user so a container escape doesn't write into /etc.
-RUN addgroup -S manifesto && adduser -S manifesto -G manifesto
 
 ENV NODE_ENV=production \
     PORT=3001 \
@@ -83,7 +94,7 @@ COPY --from=builder /repo/packages/client/dist ./public
 
 # Create the data dir up front and hand it to the runtime user, so the SQLite
 # driver can write even when /app/data is backed by an anonymous volume.
-RUN mkdir -p /app/data && chown -R manifesto:manifesto /app/data
+RUN mkdir -p /app/data && chown -R 100:101 /app/data
 
 VOLUME ["/app/data"]
 EXPOSE 3001
@@ -93,5 +104,7 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3001)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-USER manifesto
+# By number, so that it names the owner of the volume whatever /etc/passwd says,
+# and so that Kubernetes can check `runAsNonRoot`.
+USER 100:101
 CMD ["node", "dist/index.js"]

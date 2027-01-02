@@ -149,6 +149,32 @@ The data stays after container restarts, because of the volume mount.
 The published port is to try the server directly. Behind a reverse proxy, remove it. See
 [Do not publish the server port](#do-not-publish-the-server-port).
 
+### Who owns the data
+
+The image runs as user 100 and group 101, not as root. Thus, the files in `/app/data` must belong to
+`100:101`. A named volume gets this owner when Docker makes it. If you mount a directory of the host,
+set the owner yourself: `sudo chown -R 100:101 <directory>`. These numbers stay the same in all later
+releases.
+
+**Version 0.10.0 is an exception.** It runs as `101:102`. The reason is that an update of the base
+image took the numbers that it had before. It cannot write to a volume from an older release. The
+server then stops, with `attempt to write a readonly database` in its log.
+
+- **You upgrade from 0.9.0 or older**: do not use 0.10.0. Go to a later version. If you must run
+  0.10.0, set `user: "100:101"` on the service in the compose file. You can keep that line, or remove
+  it after you go to a later version.
+- **You started on an empty volume with 0.10.0**: its files belong to `101:102`. Before you go to a
+  later version, stop the server and change the owner. Do not do this if you set `user: "100:101"`.
+
+  ```bash
+  docker compose down
+  docker run --rm --user root --entrypoint chown \
+    -v manifesto_manifesto-data:/app/data \
+    ghcr.io/tatuarvela/manifesto-server:X.Y.Z -R 100:101 /app/data
+  ```
+
+  `docker volume ls` shows the name of your volume.
+
 ### Building the image yourself
 
 To work on the server, or to run a commit that no release contains, build the image yourself. The
