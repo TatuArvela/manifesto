@@ -134,6 +134,25 @@ describe("a checklist row on a touch screen", () => {
     expectReach(defined(label), defined(next), 3);
   });
 
+  it("indents a nested row on a card by the larger box and its gap", () => {
+    // The indent kept the 16px of a desktop box, so each level was 4px short.
+    host = document.createElement("div");
+    host.className = "p-8";
+    document.body.appendChild(host);
+    render(
+      <ContentPreview
+        note={{ content: "- [ ] Milk\n  - [ ] Oat" }}
+        hasTitle={false}
+        onCheckboxToggle={() => {}}
+      />,
+      host,
+    );
+    const [outer, inner] = [...host.querySelectorAll("input")].map(
+      (box) => box.getBoundingClientRect().left,
+    );
+    expect(defined(inner) - defined(outer)).toBeCloseTo(20 + 0.4 * 14, 0);
+  });
+
   it("keeps a drag from its handle away from the scroller", async () => {
     await mount("- [ ] Milk");
     const handle = rows()[0]?.querySelector(".task-item-drag-handle");

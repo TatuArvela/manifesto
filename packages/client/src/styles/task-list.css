@@ -326,7 +326,7 @@
   content: "";
   position: absolute;
   /* Back past the checkbox, its gap and the handle, and out over the X. */
-  left: calc(-1 * (1rem + 0.4em + var(--task-handle-gutter)));
+  left: calc(-1 * (var(--task-check-size) + 0.4em + var(--task-handle-gutter)));
   right: calc(-1 * var(--task-delete-gutter));
   height: 1px;
   background: color-mix(in srgb, currentColor 18%, transparent);
