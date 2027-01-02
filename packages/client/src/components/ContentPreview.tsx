@@ -105,9 +105,9 @@ export function ContentPreview({
                 return (
                   <div
                     key={lineIndex}
-                    class="inline-flex items-start gap-[0.4em]"
+                    class="inline-flex items-start gap-[0.4em] [--check-size:1rem] touch:[--check-size:1.25rem]"
                     style={{
-                      paddingLeft: `calc(${depths[j] ?? 0} * (1rem + 0.4em))`,
+                      paddingLeft: `calc(${depths[j] ?? 0} * (var(--check-size) + 0.4em))`,
                     }}
                   >
                     {/* The box is drawn at 16px and pressed at 24px (WCAG
@@ -125,7 +125,7 @@ export function ContentPreview({
                     >
                       <input
                         type="checkbox"
-                        class={`block w-4 h-4 touch:w-5 touch:h-5 rounded appearance-none border-2 border-neutral-500 dark:border-neutral-400 transition-colors checkbox-custom ${readOnly ? "cursor-default" : "cursor-pointer hover:border-neutral-600 dark:hover:border-neutral-300"}`}
+                        class={`block w-(--check-size) h-(--check-size) rounded appearance-none border-2 border-neutral-500 dark:border-neutral-400 transition-colors checkbox-custom ${readOnly ? "cursor-default" : "cursor-pointer hover:border-neutral-600 dark:hover:border-neutral-300"}`}
                         checked={item.checked}
                         disabled={readOnly}
                         aria-labelledby={`${id}-${lineIndex}`}
