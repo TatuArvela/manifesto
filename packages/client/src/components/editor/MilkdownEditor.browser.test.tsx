@@ -198,28 +198,8 @@ describe("MilkdownEditor raw mode with a shared document", () => {
     expect(fragmentText(ydoc)).not.toContain("What this client last saw");
   });
 
-  it("sends raw edits to the shared document as they are typed", async () => {
-    const ydoc = docContaining("Milk");
-    const host = mountHost();
-    render(
-      <MilkdownEditor
-        content="Milk"
-        onChange={() => {}}
-        rawMode
-        collab={{ ydoc }}
-      />,
-      host,
-    );
-    const textarea = await rawTextareaReady(host);
-    typeInto(textarea, "Milk and honey");
-    // No toggle and no close: the edit must already be out.
-    await vi.waitFor(() =>
-      expect(fragmentText(ydoc)).toContain("Milk and honey"),
-    );
-  });
-
   // TEMPORARY: finds where the raw edit stops in WebKit.
-  for (let run = 0; run < 40; run++) {
+  for (let run = 0; run < 3; run++) {
     it(`diagnosis ${run}`, async () => {
       const ydoc = docContaining("Milk");
       const host = mountHost();
@@ -242,6 +222,11 @@ describe("MilkdownEditor raw mode with a shared document", () => {
       note(`ready value=${textarea.value} rich=${inner()}`);
       requestAnimationFrame(() => note("frame"));
       setTimeout(() => note("timeout 0"));
+      for (const ms of [50, 200, 500, 900])
+        setTimeout(
+          () => note(`tick rich=${inner()} frag=${fragmentText(ydoc)}`),
+          ms,
+        );
       typeInto(textarea, "Milk and honey");
       note(`typed value=${textarea.value}`);
       try {
@@ -254,10 +239,31 @@ describe("MilkdownEditor raw mode with a shared document", () => {
         );
         await new Promise((resolve) => setTimeout(resolve, 2000));
         note(`later ${fragmentText(ydoc)}`);
-        throw new Error(log.join(" | "));
+        throw new Error(`DIAG ${log.join(" | ")}`);
       }
+      console.error(`DIAG ok ${run} ${log.join(" | ")}`);
     });
   }
+
+  it("sends raw edits to the shared document as they are typed", async () => {
+    const ydoc = docContaining("Milk");
+    const host = mountHost();
+    render(
+      <MilkdownEditor
+        content="Milk"
+        onChange={() => {}}
+        rawMode
+        collab={{ ydoc }}
+      />,
+      host,
+    );
+    const textarea = await rawTextareaReady(host);
+    typeInto(textarea, "Milk and honey");
+    // No toggle and no close: the edit must already be out.
+    await vi.waitFor(() =>
+      expect(fragmentText(ydoc)).toContain("Milk and honey"),
+    );
+  });
 
   it("writes nothing when raw mode is only looked at", async () => {
     const ydoc = docContaining("Leave me be");
