@@ -152,6 +152,10 @@ read one list, `BOARD_SHORTCUTS` in `hooks/useBoardShortcuts.ts`.
   asked for it. Each `fixed` element over the page has a layer, also the FAB, the banner and the
   connection status. Layers with the same number stack in document order, and the sheets and
   popovers are portals at the end of `body`. A bare `z-*` is only for order inside one component.
+- **A class name never touches a `${`.** Write `clsx("fixed layer-popover", leaving && "...")`. Tailwind
+  reads the names out of the source as text, and makes no rule for a name that touches an expression.
+  The layer of `CardPopover` was lost in this way: its backdrop was above it, and no color, font, tag
+  or menu row of a card took a click. `styles/classNames.test.ts` refuses it.
 - **Parts that open rarely** (Settings, the admin view, the share and public link dialogs, the
   drawing pad) load when they open the first time, through `hooks/useLazyModule.ts`, from an
   `import()` at module level in `App.tsx`. The editor has its own loader. See `editor.md`. If code
