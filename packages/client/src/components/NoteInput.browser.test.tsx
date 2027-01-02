@@ -215,6 +215,16 @@ describe("NoteInput focus on a phone", () => {
   const editorHasFocus = () =>
     expect(document.activeElement?.closest(".ProseMirror")).toBeTruthy();
 
+  it("puts the new-note button outside the board that scrolls", () => {
+    // Inside the scroller, a tap on it during a scroll on iOS went to the card
+    // under it, and a held card was drawn over it.
+    const fab = document.querySelector<HTMLElement>(
+      `button[aria-label="${t("nav.newNote")}"]`,
+    );
+    expect(fab?.parentElement).toBe(document.body);
+    expect(host.contains(fab)).toBe(false);
+  });
+
   it("hands focus from the tap straight to the editor", async () => {
     // The focus trap moved focus onto the first button of the editor while
     // Milkdown was still in its build. That closed the keyboard before the
@@ -223,7 +233,7 @@ describe("NoteInput focus on a phone", () => {
     const record = (e: FocusEvent) => focused.push(e.target as Element);
     document.addEventListener("focusin", record);
     try {
-      host
+      document
         .querySelector<HTMLElement>(`button[aria-label="${t("nav.newNote")}"]`)
         ?.click();
       await vi.waitFor(editorHasFocus);
@@ -236,7 +246,7 @@ describe("NoteInput focus on a phone", () => {
 
   it("does not give focus back to the keyboard primer on close", async () => {
     // It did, and that opened the keyboard while the editor went away.
-    host
+    document
       .querySelector<HTMLElement>(`button[aria-label="${t("nav.newNote")}"]`)
       ?.click();
     await vi.waitFor(editorHasFocus);
