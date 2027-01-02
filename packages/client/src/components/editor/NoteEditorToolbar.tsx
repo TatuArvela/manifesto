@@ -46,6 +46,7 @@ export function NoteEditorToolbar({
   onFontChange,
   tags,
   onAddTag,
+  onRemoveTag,
   reminder,
   onReminderChange,
   onFilesSelected,
@@ -69,6 +70,7 @@ export function NoteEditorToolbar({
   onFontChange: (font: NoteFont) => void;
   tags: string[];
   onAddTag: (tag: string) => void;
+  onRemoveTag: (tag: string) => void;
   reminder?: NoteReminder | null | undefined;
   onReminderChange?: ((reminder: NoteReminder | null) => void) | undefined;
   onFilesSelected: (files: FileList | null) => void;
@@ -253,6 +255,7 @@ export function NoteEditorToolbar({
         <TagPickerButton
           tags={tags}
           onAddTag={onAddTag}
+          onRemoveTag={onRemoveTag}
           triggerClass={editorButtonClass}
           iconClass={editorIconClass}
         />

@@ -13,24 +13,18 @@ export const tagPickerPanelClass =
 
 /**
  * The field in which you type a tag. It calls back with the trimmed, lowercase
- * tag. This is the only place where a tag is normalized.
+ * tag. This is the only place where a tag is normalized. The "#" before the
+ * field is fixed. Thus, a "#" that the user types or pastes in front is not
+ * part of the tag.
  */
-function TagField({
-  onAddTag,
-  autoFocus,
-}: {
-  onAddTag: (tag: string) => void;
-  autoFocus?: boolean | undefined;
-}) {
+function TagField({ onAddTag }: { onAddTag: (tag: string) => void }) {
   const [newTag, setNewTag] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (autoFocus) inputRef.current?.focus();
-  }, [autoFocus]);
+  useEffect(() => inputRef.current?.focus(), []);
 
   const handleAdd = () => {
-    const trimmed = normalizeTag(newTag);
+    const trimmed = normalizeTag(newTag.trim().replace(/^#/, ""));
     if (trimmed) {
       onAddTag(trimmed);
     }
@@ -38,82 +32,61 @@ function TagField({
   };
 
   return (
-    <input
-      ref={inputRef}
-      type="text"
-      class="w-full px-2 py-1 max-sm:py-1.5 text-sm max-sm:text-base bg-neutral-100 dark:bg-neutral-700 rounded outline-none focus-visible:ring-2 focus-visible:ring-blue-500 mb-1"
-      placeholder={t("tagPicker.placeholder")}
-      value={newTag}
-      onInput={(e) => setNewTag((e.target as HTMLInputElement).value)}
-      onKeyDown={(e) => {
-        e.stopPropagation();
-        if (e.key === "Enter") handleAdd();
-        if (e.key === "Escape") setNewTag("");
-      }}
-    />
+    <label class="flex items-center gap-0.5 w-full px-2 py-1 max-sm:py-1.5 text-sm max-sm:text-base bg-neutral-100 dark:bg-neutral-700 rounded focus-within:ring-2 focus-within:ring-blue-500 mb-1 cursor-text">
+      <span
+        class="text-neutral-500 dark:text-neutral-400 select-none"
+        aria-hidden="true"
+      >
+        #
+      </span>
+      <input
+        ref={inputRef}
+        type="text"
+        class="flex-1 min-w-0 bg-transparent outline-none"
+        placeholder={t("tagPicker.placeholder")}
+        aria-label={t("tagPicker.placeholder")}
+        value={newTag}
+        onInput={(e) => setNewTag((e.target as HTMLInputElement).value)}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Enter") handleAdd();
+          if (e.key === "Escape") setNewTag("");
+        }}
+      />
+    </label>
   );
 }
 
 const tagRowClass =
   "w-full text-left px-2 py-1 text-sm rounded hover:bg-neutral-100 dark:hover:bg-neutral-700 cursor-pointer";
 
-/**
- * An inline tag picker with a text input and a list of existing tags. The card
- * and the note editor use it.
- */
-export function TagPicker({
-  tags,
-  onAddTag,
-  autoFocus,
-}: {
-  /**
-   * The tags that are applied now (to remove them from the suggestion list).
-   */
-  tags: string[];
-  /** Called with the trimmed, lowercase tag string. */
-  onAddTag: (tag: string) => void;
-  /** Puts the caret in the field when the picker opens. */
-  autoFocus?: boolean;
-}) {
-  return (
-    <div class="px-3 py-2">
-      <TagField onAddTag={onAddTag} autoFocus={autoFocus} />
-      {allTags.value
-        .filter((existing) => !tags.includes(existing))
-        .map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            class={`block ${tagRowClass}`}
-            onClick={() => onAddTag(tag)}
-          >
-            #{tag}
-          </button>
-        ))}
-    </div>
-  );
-}
-
 const coverageIcon = { all: SquareCheck, some: SquareMinus, none: Square };
 
 /**
- * The tag picker of a selection. Each tag is listed with a box that tells if
- * all, some or none of the selected notes have it. A click on a tag that they
- * all have removes it from them. A click on any other tag gives it to the notes
- * that do not have it yet.
+ * The tag picker, of one note or of a selection. Each tag is listed with a box
+ * that tells if all, some or none of the notes have it. A click on a tag that
+ * they all have removes it from them. A click on any other tag gives it to the
+ * notes that do not have it yet.
  */
-export function SelectionTagPicker({
+export function TagPicker({
   selected,
   onSetTag,
 }: {
   selected: { tags: string[] }[];
-  /** Called with a normalized tag, and if the selection must have it. */
+  /** Called with a normalized tag, and if the notes must have it. */
   onSetTag: (tag: string, on: boolean) => void;
 }) {
+  // The tags that the notes had while the picker is open. `allTags` does not
+  // have the tags of archived notes. It also loses a tag when the last note
+  // loses it, and the row must stay, so that a second click gives it back.
+  const seen = useRef(new Set<string>()).current;
+  for (const note of selected) for (const tag of note.tags) seen.add(tag);
+  const listed = [...new Set([...allTags.value, ...seen])].sort();
+
   return (
     <div class="px-3 py-2">
-      <TagField onAddTag={(tag) => onSetTag(tag, true)} autoFocus />
-      {tagCoverage(allTags.value, selected).map(({ tag, coverage }) => {
+      <TagField onAddTag={(tag) => onSetTag(tag, true)} />
+      {tagCoverage(listed, selected).map(({ tag, coverage }) => {
         const Icon = coverageIcon[coverage];
         return (
           // biome-ignore lint/a11y/useSemanticElements: a native checkbox has no "mixed" state without script
@@ -142,12 +115,13 @@ export function SelectionTagPicker({
 
 /**
  * The tag button of a note: the tag icon, which opens the picker below it. It
- * stays open after you add a tag, because a note frequently gets many tags at
- * one time. The tag that you just added goes out of the suggestions.
+ * stays open after a change, because a note frequently gets many tags at one
+ * time.
  */
 export function TagPickerButton({
   tags,
   onAddTag,
+  onRemoveTag,
   triggerClass,
   iconClass = "w-4 h-4",
   placement = "bottom-start",
@@ -155,6 +129,7 @@ export function TagPickerButton({
   tags: string[];
   /** Called with a normalized tag that the note does not have yet. */
   onAddTag: (tag: string) => void;
+  onRemoveTag: (tag: string) => void;
   triggerClass: string;
   iconClass?: string;
   placement?: DropdownPlacement;
@@ -182,13 +157,11 @@ export function TagPickerButton({
       {/* Mounted only while open, so the field is empty and focused each time. */}
       {open && (
         <TagPicker
-          tags={tags}
-          autoFocus
-          onAddTag={(tag) => {
-            // TagPicker trims and changes to lowercase before it calls back.
-            // Thus, here the code only has to prevent a tag from being added
-            // two times.
-            if (!tags.includes(tag)) onAddTag(tag);
+          selected={[{ tags }]}
+          onSetTag={(tag, on) => {
+            if (!on) onRemoveTag(tag);
+            // You can type a tag that the note has already.
+            else if (!tags.includes(tag)) onAddTag(tag);
           }}
         />
       )}

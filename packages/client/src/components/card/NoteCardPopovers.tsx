@@ -8,6 +8,7 @@ import { getColorPickerColors, getFontLabel } from "#/i18n/index.ts";
 import {
   addTag,
   deleteCheckedItems,
+  removeTag,
   sortItemsByDate,
   uncheckAll,
 } from "#/state/actions.ts";
@@ -238,9 +239,10 @@ export function NoteCardPopovers({
         >
           <div class={tagPickerPanelClass}>
             <TagPicker
-              tags={note.tags}
-              autoFocus
-              onAddTag={(tag) => addTag(note.id, tag)}
+              selected={[note]}
+              onSetTag={(tag, on) =>
+                void (on ? addTag(note.id, tag) : removeTag(note.id, tag))
+              }
             />
           </div>
         </CardPopover>

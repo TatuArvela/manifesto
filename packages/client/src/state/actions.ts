@@ -188,6 +188,13 @@ export async function addTag(id: string, tag: string): Promise<boolean> {
   return await updateNote(id, { tags: [...note.tags, tag] });
 }
 
+export async function removeTag(id: string, tag: string): Promise<boolean> {
+  const note = allNotes.peek().find((n) => n.id === id);
+  if (!note) return false;
+  if (!note.tags.includes(tag)) return true;
+  return await updateNote(id, { tags: note.tags.filter((t) => t !== tag) });
+}
+
 /**
  * Writes again the tags of each note that has `tag` or a tag under it, as one
  * operation.

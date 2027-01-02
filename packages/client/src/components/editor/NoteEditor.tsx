@@ -294,6 +294,7 @@ export function NoteEditor({
       onFontChange={onFontChange}
       tags={tags}
       onAddTag={onAddTag}
+      onRemoveTag={onRemoveTag}
       reminder={reminder}
       onReminderChange={onReminderChange}
       onFilesSelected={handleFilesSelected}

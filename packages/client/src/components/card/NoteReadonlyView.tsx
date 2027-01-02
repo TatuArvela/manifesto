@@ -38,7 +38,7 @@ import { useEscapeStack } from "#/hooks/useEscapeStack.ts";
 import { useInlineImages } from "#/hooks/useInlineImages.ts";
 import { usePresence } from "#/hooks/usePresence.ts";
 import { getColorPickerColors, t } from "#/i18n/index.ts";
-import { addTag, togglePin } from "#/state/actions.ts";
+import { addTag, removeTag, togglePin } from "#/state/actions.ts";
 import { drawnWithoutImages, refreshAutoNotes } from "#/state/autoNotes.ts";
 import { ensureImages, updateNote } from "#/state/notesStore.ts";
 import { markReminderDone } from "#/state/reminderScheduler.ts";
@@ -175,11 +175,7 @@ export function NoteReadonlyView({
                 <button
                   type="button"
                   class="hover:text-red-500 cursor-pointer"
-                  onClick={() =>
-                    updateNote(note.id, {
-                      tags: note.tags.filter((x) => x !== tag),
-                    })
-                  }
+                  onClick={() => void removeTag(note.id, tag)}
                   aria-label={t("editor.removeTag", { tag })}
                 >
                   ×
@@ -313,6 +309,7 @@ export function NoteReadonlyView({
         <TagPickerButton
           tags={note.tags}
           onAddTag={(tag) => addTag(note.id, tag)}
+          onRemoveTag={(tag) => removeTag(note.id, tag)}
           triggerClass={editorButtonClass}
           iconClass={editorIconClass}
         />
