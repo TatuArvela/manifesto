@@ -12,9 +12,10 @@ import {
   availableTableActions,
   createTable,
   headerRowIsEmpty,
+  headerToggleKey,
   insertTable,
 } from "./tableActions.ts";
-import { headlessDecorations } from "./tableHeadless.ts";
+import { tableHeadlessPlugin } from "./tableHeadless.ts";
 
 // The table nodes as `@milkdown/preset-gfm` has them: a header row of its own
 // type, then one or more rows of plain cells.
@@ -208,7 +209,7 @@ describe("a table without a header", () => {
     expect(next.selection.$from.node(-1).type.name).toBe("table_header");
   });
 
-  it("does not move up the only row under an empty header", () => {
+  it("puts an empty row under the only row that it moves up", () => {
     const state = tableOf(
       [
         ["", ""],
@@ -216,7 +217,9 @@ describe("a table without a header", () => {
       ],
       1,
     );
-    expect(availableTableActions(state)).not.toContain("toggleHeaderRow");
+    const next = defined(run(state, "toggleHeaderRow") ?? undefined);
+    expect(shape(next)).toEqual(["HH", "cc"]);
+    expect(texts(next)).toEqual(["a|b", "|"]);
   });
 
   it("is a round trip", () => {
@@ -229,22 +232,91 @@ describe("a table without a header", () => {
     expect(texts(on)).toEqual(texts(state));
   });
 
-  it("marks an empty header for the editor to draw, by where the caret is", () => {
-    const classes = (state: EditorState) =>
-      headlessDecorations(state)
-        .find()
-        .map(
-          (d) =>
-            (d as unknown as { type: { attrs: { class: string } } }).type.attrs
-              .class,
-        );
-    expect(classes(tableOf([["a"], ["1"]]))).toEqual([]);
-    const body = tableOf([[""], ["a"], ["1"]], 1);
-    expect(classes(body)).toEqual(["table-headless table-headless-active"]);
-    const header = tableOf([[""], ["a"], ["1"]], 0);
-    expect(classes(header)).toEqual([
-      "table-headless table-headless-active",
-      "table-header-editing",
-    ]);
+  /** The same state with the plugin that hides an empty header. */
+  const withPlugin = (state: EditorState) =>
+    EditorState.create({
+      doc: state.doc,
+      selection: state.selection,
+      plugins: [tableHeadlessPlugin],
+    });
+  const isHidden = (state: EditorState) =>
+    (
+      tableHeadlessPlugin.props.decorations?.call(tableHeadlessPlugin, state) as
+        | { find: () => unknown[] }
+        | undefined
+    )?.find().length === 1;
+  const caretIn = (state: EditorState) =>
+    state.selection.$from.node(-1).type.name;
+  /** The caret in the first cell of `row` of the first table. */
+  const moveTo = (state: EditorState, row: number) => {
+    let at = 0;
+    state.doc.forEach((node, offset) => {
+      if (node.type.name === "table") at = offset + 1;
+    });
+    const table = defined(state.doc.nodeAt(at - 1) ?? undefined);
+    for (let r = 0; r < row; r++) at += table.child(r).nodeSize;
+    return state.apply(
+      state.tr.setSelection(TextSelection.create(state.doc, at + 3)),
+    );
+  };
+
+  it("does not draw an empty header, with the caret in the table or not", () => {
+    expect(isHidden(withPlugin(tableOf([["a"], ["1"]])))).toBe(false);
+    expect(isHidden(withPlugin(tableOf([[""], ["a"], ["1"]], 1)))).toBe(true);
+  });
+
+  it("does not let the caret into a header that is not drawn", () => {
+    const body = withPlugin(tableOf([[""], ["a"], ["1"]], 1));
+    const first = moveTo(body, 0);
+    expect(caretIn(first)).toBe("table_cell");
+    expect(isHidden(first)).toBe(true);
+
+    // With text above the table, a caret from below goes on up to it.
+    const above = schema.node("paragraph", null, [schema.text("x")]);
+    const doc = schema.node("doc", null, [above, body.doc.child(0)]);
+    const two = moveTo(withPlugin(EditorState.create({ doc })), 1);
+    expect(caretIn(two)).toBe("table_cell");
+    expect(moveTo(two, 0).selection.$from.parent.textContent).toBe("x");
+
+    // And a caret from above goes on down.
+    expect(caretIn(moveTo(withPlugin(EditorState.create({ doc })), 0))).toBe(
+      "table_cell",
+    );
+  });
+
+  it("draws the empty header of a new table until the caret leaves it", () => {
+    const empty = withPlugin(
+      EditorState.create({
+        doc: schema.node("doc", null, [schema.node("paragraph")]),
+      }),
+    );
+    const made = empty.apply(defined(insertTable(empty) ?? undefined));
+    expect(caretIn(made)).toBe("table_header");
+    expect(isHidden(made)).toBe(false);
+    expect(isHidden(moveTo(made, 1))).toBe(true);
+  });
+
+  it("turns off the empty header of a new table and keeps its rows", () => {
+    const empty = withPlugin(
+      EditorState.create({
+        doc: schema.node("doc", null, [schema.node("paragraph")]),
+      }),
+    );
+    const made = empty.apply(defined(insertTable(empty) ?? undefined));
+    expect(headerToggleKey(made)).toBe("format.tableHeaderOff");
+    const off = defined(run(made, "toggleHeaderRow") ?? undefined);
+    expect(shape(off)).toEqual(["HHH", "ccc", "ccc"]);
+    expect(caretIn(off)).toBe("table_cell");
+    expect(isHidden(off)).toBe(true);
+    expect(headerToggleKey(off)).toBe("format.tableHeaderOn");
+  });
+
+  it("does not open a header for the edit of a collaborator", () => {
+    const state = withPlugin(tableOf([["a"], ["1"]]));
+    const next = state.apply(
+      state.tr.delete(4, 5).setMeta("addToHistory", false),
+    );
+    expect(isHidden(next)).toBe(true);
+    expect(caretIn(next)).toBe("table_cell");
   });
 });
