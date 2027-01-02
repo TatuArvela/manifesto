@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.10.0](https://github.com/TatuArvela/manifesto/compare/v0.9.0...v0.10.0) (2027-01-02)
+
+
+### Features
+
+* **client:** a table can have no header row ([#220](https://github.com/TatuArvela/manifesto/issues/220)) ([3e51fc2](https://github.com/TatuArvela/manifesto/commit/3e51fc2c94a33fa985f3a6fde81019227e28a16e))
+* **client:** color and font for part of the text, and images in it ([#185](https://github.com/TatuArvela/manifesto/issues/185)) ([2be28ac](https://github.com/TatuArvela/manifesto/commit/2be28ac4c6c44a059e55d481c85be148d1fa4d89))
+* **client:** custom and strong theme shades, and stronger light note colors ([#195](https://github.com/TatuArvela/manifesto/issues/195)) ([94f0a90](https://github.com/TatuArvela/manifesto/commit/94f0a90c711f8b52bf27680aa10a3307788b2385))
+* **client:** rain, snow, leaves, petals and frames on the board, and glossy or glass notes ([#194](https://github.com/TatuArvela/manifesto/issues/194)) ([490e72a](https://github.com/TatuArvela/manifesto/commit/490e72a91f72085db72445af90a0d8d1b265ea20))
+* **client:** the board gradient rolls, and its pattern moves ([#184](https://github.com/TatuArvela/manifesto/issues/184)) ([4c8573a](https://github.com/TatuArvela/manifesto/commit/4c8573af0de414781c0dee51c2307370ae1e537e))
+
+
+### Bug Fixes
+
+* **client:** a failed write to the device's storage leaves no open connection ([#239](https://github.com/TatuArvela/manifesto/issues/239)) ([4daf93b](https://github.com/TatuArvela/manifesto/commit/4daf93bd6c74ed63635835fe74bd442fc8bcd01e))
+* **client:** a home-screen shortcut takes the instance name, and a quote does not break the manifest ([#192](https://github.com/TatuArvela/manifesto/issues/192)) ([c0a3a20](https://github.com/TatuArvela/manifesto/commit/c0a3a2009f616108d0b60482c801683ec452a3a2))
+* **client:** a nested checklist on a phone is indented by its larger box ([#241](https://github.com/TatuArvela/manifesto/issues/241)) ([02a192a](https://github.com/TatuArvela/manifesto/commit/02a192a2a0ec0f147467be0256e44bd118914f06))
+* **client:** a new note is saved once when its sheet is closed twice ([#223](https://github.com/TatuArvela/manifesto/issues/223)) ([8a0b365](https://github.com/TatuArvela/manifesto/commit/8a0b3652ed7995c1dec9b8d110b1e5441dd6b9ec))
+* **client:** a new view or tag opens at its top ([#217](https://github.com/TatuArvela/manifesto/issues/217)) ([6f00366](https://github.com/TatuArvela/manifesto/commit/6f003666211d17be0b64c632b36ce89e0d869f8c))
+* **client:** a note grows quickly and smoothly out of its card, and a long note scrolls on an iPhone ([#199](https://github.com/TatuArvela/manifesto/issues/199)) ([e068d7b](https://github.com/TatuArvela/manifesto/commit/e068d7b5f5728db6b01745cb4c56e77cb6da1dd7))
+* **client:** a table without a header shows no dashed row in the editor ([#243](https://github.com/TatuArvela/manifesto/issues/243)) ([4f9e43e](https://github.com/TatuArvela/manifesto/commit/4f9e43eb5b9ecb42ad8dccfdbc07c4ba7c2716d4))
+* **client:** a tap on a card's button on a phone presses the button ([#214](https://github.com/TatuArvela/manifesto/issues/214)) ([97c6f9d](https://github.com/TatuArvela/manifesto/commit/97c6f9d4059a6f97dcdb0520da57d6f67b3c3aa7))
+* **client:** a tap on the new-note button on a phone opens the composer ([#215](https://github.com/TatuArvela/manifesto/issues/215)) ([bfe3dca](https://github.com/TatuArvela/manifesto/commit/bfe3dca577f79d4f18028add0158904dea6924c9))
+* **client:** an open note always saves its latest text ([#221](https://github.com/TatuArvela/manifesto/issues/221)) ([700cd5d](https://github.com/TatuArvela/manifesto/commit/700cd5d2059ea993dd453ac8e667042dc8c19de8))
+* **client:** an open note reaches the bottom of a phone screen after the keyboard closes ([#218](https://github.com/TatuArvela/manifesto/issues/218)) ([38596e7](https://github.com/TatuArvela/manifesto/commit/38596e7fa93211fc583c284f5501644de5799c42))
+* **client:** checklist boxes are larger and easier to tick on a phone ([#216](https://github.com/TatuArvela/manifesto/issues/216)) ([706936b](https://github.com/TatuArvela/manifesto/commit/706936be5f6ccfb0b8467d956f29c121b85531d5))
+* **client:** closing a note just after a keystroke throws no error in Safari ([#224](https://github.com/TatuArvela/manifesto/issues/224)) ([1143d9b](https://github.com/TatuArvela/manifesto/commit/1143d9b6d06905df82a8f6f9263973a04e2f677a))
+* **client:** small headings and nested checklists look the same on a card and in the open note ([#219](https://github.com/TatuArvela/manifesto/issues/219)) ([08d8114](https://github.com/TatuArvela/manifesto/commit/08d8114559e227b916bbda6a0e83e5b648dae28f))
+* **client:** the top of the screen loses the colour of a closed note on iOS ([#191](https://github.com/TatuArvela/manifesto/issues/191)) ([d932849](https://github.com/TatuArvela/manifesto/commit/d932849e1a8ebd09eaa1fb5a0919961c638d0d75))
+* close two account takeovers, and a way around the sign-in lock ([#190](https://github.com/TatuArvela/manifesto/issues/190)) ([3ede067](https://github.com/TatuArvela/manifesto/commit/3ede067031a74212a33648387a44c225c3249a46))
+* Escape in the repeat list, local data upgrades, AVIF previews and two Postgres races ([#198](https://github.com/TatuArvela/manifesto/issues/198)) ([e91d479](https://github.com/TatuArvela/manifesto/commit/e91d4798302c7171d458b9cdd4db274405420f4d))
+
 ## [0.9.0](https://github.com/TatuArvela/manifesto/compare/v0.8.0...v0.9.0) (2026-11-01)
 
 
