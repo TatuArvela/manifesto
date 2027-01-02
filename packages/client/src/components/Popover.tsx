@@ -13,7 +13,10 @@ import { hideAllTooltips } from "./Tooltip.tsx";
  * the other side of its trigger, and stays inside the viewport, also for a card
  * at the top of the page.
  */
-/** How long a card popover takes to leave. `card-popover-out` in styles.css. */
+/**
+ * How long a card popover takes to come and to leave. The panel gets it as
+ * `--popover-ms`, which its animations in `styles/popovers.css` read.
+ */
 export const CARD_POPOVER_EXIT_MS = 140;
 
 export function CardPopover({
@@ -129,6 +132,7 @@ export function CardPopover({
           if (to instanceof Node && !e.currentTarget.contains(to)) onClose();
         }}
         style={{
+          "--popover-ms": `${CARD_POPOVER_EXIT_MS}ms`,
           top: `${pos?.top ?? 0}px`,
           left: `${pos?.left ?? 0}px`,
           visibility: pos ? "visible" : "hidden",

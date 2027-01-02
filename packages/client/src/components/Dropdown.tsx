@@ -124,8 +124,9 @@ function placePanel(
 }
 
 /**
- * How long a panel takes to leave: the duration of the `.dropdown-panel`
- * transition.
+ * How long a panel takes to leave. The panel gets it as `--popover-ms`, which
+ * the `.dropdown-panel` transition in `styles/popovers.css` reads. Thus, the
+ * wait and the transition cannot differ.
  */
 export const DROPDOWN_EXIT_MS = 140;
 
@@ -204,9 +205,8 @@ export function Dropdown({
   useEffect(() => {
     const el = panelRef.current;
     if (!el) return;
-    const handleToggle = (e: Event) => {
-      const newState = (e as unknown as { newState: string }).newState;
-      if (newState === "closed" && openRef.current) onCloseRef.current();
+    const handleToggle = (e: ToggleEvent) => {
+      if (e.newState === "closed" && openRef.current) onCloseRef.current();
     };
     el.addEventListener("toggle", handleToggle);
     return () => el.removeEventListener("toggle", handleToggle);
@@ -333,7 +333,10 @@ export function Dropdown({
         data-leaving={leaving ? "true" : undefined}
         inert={leaving}
         class={`dropdown-panel ${panelClass ?? ""}`}
-        style={{ positionAnchor: idRef.current }}
+        style={{
+          positionAnchor: idRef.current,
+          "--popover-ms": `${DROPDOWN_EXIT_MS}ms`,
+        }}
       >
         {openedRef.current && children}
       </div>
