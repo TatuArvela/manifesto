@@ -20,28 +20,30 @@ import { useEscapeStack } from "#/hooks/useEscapeStack.ts";
 import { useVersionsPanel } from "#/hooks/useVersionsPanel.ts";
 import { formatDateTime, t } from "#/i18n/index.ts";
 import {
+  judgeRow,
   localAgreement,
   sharedAgreement,
 } from "#/realtime/contentAgreement.ts";
 import { useNoteYDoc } from "#/realtime/yjsProvider.ts";
 import { forceUpdateApp } from "#/serviceWorker.ts";
-import { addTag, describeImage, togglePin } from "#/state/actions.ts";
+import { addTag, togglePin } from "#/state/actions.ts";
 import { takeEditorIntent } from "#/state/editorIntent.ts";
 import { addLinkPreviews } from "#/state/linkPreviews.ts";
+import { addImages, describeImage, removeImage } from "#/state/noteImages.ts";
 import {
   ensureImages,
   notes,
   updateNote,
   updateStoredNote,
 } from "#/state/notesStore.ts";
-import { editingNoteId, showError } from "#/state/ui.ts";
+import { editingNoteId } from "#/state/ui.ts";
 import {
   type NoteBefore,
   recordVersion,
   versionToKeep,
 } from "#/state/versions.ts";
+import { sheetMotion } from "#/utils/dialogMotion.ts";
 import { isPhoneLayout } from "#/utils/phoneSheets.ts";
-import { placedImageAlts, placeImages } from "#/utils/placeImages.ts";
 import { type AutoSave, createAutoSave, type NoteText } from "./autoSave.ts";
 import { getEditorMarkdown } from "./MilkdownEditor.tsx";
 import { NoteEditor } from "./NoteEditor.tsx";
@@ -215,21 +217,6 @@ export function NoteCardEditor({
     });
   }, [note.id]);
 
-  /**
-   * The attachments of the note, or `null` if the code could not get them.
-   *
-   * Each write to `images` must go through this. `note.images` alone is `[]`
-   * before the load arrives and after it fails. A write of `[...note.images,
-   * ...urls]` from either state PATCHes a list that contains only the new file.
-   * The server takes it as the full set, and the other attachments are gone, on
-   * all devices.
-   */
-  const currentImages = async (): Promise<string[] | null> => {
-    const images = await ensureImages(note.id);
-    if (images === null) showError(t("error.imagesUnavailable"));
-    return images;
-  };
-
   // Auto-save on each change of the title or the content.
   useEffect(() => {
     autoSave.change({ title, content });
@@ -257,18 +244,14 @@ export function NoteCardEditor({
         if (!row) return;
         const records = agreementRef.current;
         const documentText = getEditorMarkdown(editor);
-        if (!records.isOutside(row, documentText)) {
-          if (records.wasClaimed(documentText) || !records.leads()) return;
-          // The row and the document agree. A document from before the records
-          // starts to keep them here.
-          if (documentText.trimEnd() === row.content.trimEnd()) {
-            records.claim(row.content);
-            records.confirm(row.updatedAt);
-          }
+        const verdict = judgeRow(records, row, documentText);
+        if (verdict.kind === "none") return;
+        if (verdict.kind === "baseline") {
+          records.claim(row.content);
+          records.confirm(row.updatedAt);
           return;
         }
-        if (!records.leads()) return;
-        if (!records.wasClaimed(documentText)) {
+        if (verdict.keepVersion) {
           void recordVersion(note.id, {
             title: titleRef.current,
             content: documentText,
@@ -300,7 +283,7 @@ export function NoteCardEditor({
           label={t("noteMenu.versionHistory")}
           dialogRef={versions.dialogRef}
           layer="layer-nested"
-          motion={`transition-all duration-150 ${versions.closing ? "opacity-0 sm:scale-95" : "max-sm:animate-fade-in sm:animate-scale-in"}`}
+          motion={sheetMotion(versions.closing)}
           backdrop={
             <Backdrop
               onDismiss={versions.close}
@@ -350,33 +333,16 @@ export function NoteCardEditor({
         images={note.images}
         imageAlts={note.imageAlts}
         initialFiles={intent?.kind === "attach" ? intent.files : undefined}
-        onAddImages={async (urls, replaces) => {
-          const images = await currentImages();
-          if (images === null) return;
-          const placed = placeImages(images, urls, replaces);
-          const before = notes.value.find((n) => n.id === note.id) ?? note;
-          const imageAlts = placedImageAlts(
-            { images, imageAlts: before.imageAlts ?? [] },
-            placed,
-            urls,
-            replaces,
-          );
-          await updateNote(note.id, {
-            images: placed,
-            ...(imageAlts.length > 0 && { imageAlts }),
-          });
-        }}
+        // Each write to the attachments goes through `state/noteImages.ts`,
+        // which starts from the full list. `note.images` can be empty here.
+        onAddImages={(urls, replaces) =>
+          void addImages(note.id, urls, replaces)
+        }
         onDescribeImage={(image, alt) =>
           void describeImage(note.id, image, alt)
         }
-        onRemoveImage={async (index) => {
-          const images = await currentImages();
-          if (images === null) return;
-          // `NoteEditor` already took the pointers to it out of the text.
-          await updateNote(note.id, {
-            images: images.filter((_, i) => i !== index),
-          });
-        }}
+        // `NoteEditor` already took the pointers to it out of the text.
+        onRemoveImage={(index) => void removeImage(note.id, index)}
         linkPreviews={note.linkPreviews}
         onAddLinkPreviews={(urls) => addLinkPreviews(note.id, urls)}
         onRemoveLinkPreview={(index) =>

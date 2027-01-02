@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { DIALOG_EXIT_MS } from "#/utils/dialogMotion.ts";
 import { useEscapeStack } from "./useEscapeStack.ts";
 import { useFocusTrap } from "./useFocusTrap.ts";
-
-/** How long the panel takes to fade out. */
-const CLOSE_MS = 150;
 
 /**
  * The version history panel over an open note: if it shows, if it fades out,
@@ -37,7 +35,7 @@ export function useVersionsPanel(openAtStart: boolean): {
       closeTimerRef.current = null;
       setShown(false);
       setClosing(false);
-    }, CLOSE_MS);
+    }, DIALOG_EXIT_MS);
   };
 
   useEscapeStack(shown && !closing, close);

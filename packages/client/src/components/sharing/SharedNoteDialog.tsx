@@ -7,6 +7,7 @@ import { useFocusTrap } from "#/hooks/useFocusTrap.ts";
 import { t } from "#/i18n/index.ts";
 import { createNote } from "#/state/notesStore.ts";
 import { showSuccess } from "#/state/ui.ts";
+import { DIALOG_EXIT_MS, dialogMotion } from "#/utils/dialogMotion.ts";
 import { renderMarkdown } from "#/utils/remarkRenderer.ts";
 import type { SharedNotePayload } from "#/utils/shareLink.ts";
 import { clearShareHash } from "#/utils/shareLink.ts";
@@ -26,7 +27,7 @@ export function SharedNoteDialog({
     setTimeout(() => {
       clearShareHash();
       onDone();
-    }, 150);
+    }, DIALOG_EXIT_MS);
   };
 
   useEscapeStack(true, dismiss);
@@ -59,7 +60,7 @@ export function SharedNoteDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="shared-note-dialog-title"
-        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none transition-all duration-150 ${closing ? "opacity-0 scale-95" : "animate-scale-in"}`}
+        class={`fixed inset-0 layer-sheet flex items-center justify-center p-4 pointer-events-none ${dialogMotion(closing)}`}
       >
         <div class="pointer-events-auto w-full max-w-lg max-h-full overflow-y-auto overscroll-contain">
           <div
