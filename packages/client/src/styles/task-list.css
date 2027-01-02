@@ -26,6 +26,7 @@
   --task-delete-size: 1.2em;
   --task-delete-gutter: 1.4em;
   --task-check-size: 1rem;
+  --task-row-gap: 0.5rem;
 }
 
 @media (hover: none) {
@@ -86,7 +87,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.4em;
-  margin-top: 0.5rem;
+  margin-top: var(--task-row-gap);
   margin-bottom: 0;
 }
 
@@ -107,6 +108,8 @@
  * larger box that the label reaches invisibly: half the gap of the rows above
  * and below, the gap to the text on the right, and a little into the gutter on
  * the left, short of the drag handle. A 16px target on a phone was hard to hit.
+ * On a touch screen it reaches exactly half the gap between two boxes. Any more
+ * covers the target of the row above, and a press there ticks the wrong item.
  */
 .milkdown-editor li[data-item-type="task"] > label::after {
   content: "";
@@ -116,7 +119,8 @@
 
 @media (hover: none) {
   .milkdown-editor li[data-item-type="task"] > label::after {
-    inset: -0.5rem -0.4em -0.5rem -0.25rem;
+    --reach: calc((1lh + var(--task-row-gap) - var(--task-check-size)) / -2);
+    inset: var(--reach) -0.4em var(--reach) -0.25rem;
   }
 }
 
