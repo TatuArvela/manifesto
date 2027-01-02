@@ -1,6 +1,7 @@
 import { render } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
+import { ContentPreview } from "#/components/ContentPreview.tsx";
 import { MilkdownEditor } from "#/components/editor/MilkdownEditor.tsx";
 import { t } from "#/i18n/index.ts";
 import { checkedItemsLast } from "#/state/prefs.ts";
@@ -46,6 +47,28 @@ const centre = (el: Element) => {
   return rect.top + rect.height / 2;
 };
 
+/**
+ * The box of `label` is 20px, and a press `reach` px below or to the right of
+ * it is its own. A press `reach` px above the next box is for that one: the two
+ * targets do not overlap. Above the first box there is nothing to test on a
+ * card, because its `line-clamp` clips the target there.
+ */
+function expectReach(label: Element, next: Element, reach: number) {
+  const boxOf = (el: Element) =>
+    defined(el.querySelector("input") ?? undefined).getBoundingClientRect();
+  const labelAt = (x: number, y: number) =>
+    document.elementFromPoint(x, y)?.closest("label");
+
+  const box = boxOf(label);
+  expect(box.width).toBeCloseTo(20, 0);
+  expect(box.height).toBeCloseTo(20, 0);
+
+  const x = box.left + box.width / 2;
+  expect(labelAt(x, box.bottom + reach)).toBe(label);
+  expect(labelAt(box.right + reach, box.top + box.height / 2)).toBe(label);
+  expect(labelAt(x, boxOf(next).top - reach)).toBe(next);
+}
+
 beforeEach(async () => {
   markdown = "";
   await page.viewport(375, 700);
@@ -84,6 +107,31 @@ describe("a checklist row on a touch screen", () => {
         expect(Math.abs(centre(el) - line)).toBeLessThan(0.5);
       }
     }
+  });
+
+  it("draws the box at 20px, and takes a press a little outside it", async () => {
+    // A 16px box with a 16px target was hard to hit with a finger.
+    await mount("- [ ] Milk\n- [ ] Bread");
+    const [label, next] = rows().map((row) =>
+      defined(row.querySelector(":scope > label") ?? undefined),
+    );
+    expectReach(defined(label), defined(next), 5);
+  });
+
+  it("does the same on a card", () => {
+    host = document.createElement("div");
+    host.className = "p-8";
+    document.body.appendChild(host);
+    render(
+      <ContentPreview
+        note={{ content: "- [ ] Milk\n- [ ] Bread" }}
+        hasTitle={false}
+        onCheckboxToggle={() => {}}
+      />,
+      host,
+    );
+    const [label, next] = host.querySelectorAll("label");
+    expectReach(defined(label), defined(next), 3);
   });
 
   it("keeps a drag from its handle away from the scroller", async () => {
