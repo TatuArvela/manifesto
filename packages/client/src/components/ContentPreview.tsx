@@ -1,7 +1,11 @@
 import type { Note } from "@manifesto/shared";
 import { useId, useRef } from "preact/hooks";
 import { useInlineImages } from "#/hooks/useInlineImages.ts";
-import { parseChecklistLine, segmentContent } from "#/utils/markdown.ts";
+import {
+  checklistDepths,
+  parseChecklistLine,
+  segmentContent,
+} from "#/utils/markdown.ts";
 import {
   renderInlineMarkdown,
   renderMarkdown,
@@ -81,6 +85,7 @@ export function ContentPreview({
           (hasTrailingBlank(prev) || hasLeadingBlank(seg));
 
         if (seg.type === "checklist") {
+          const depths = checklistDepths(seg.lines);
           return (
             <div
               key={seg.startLine}
@@ -93,11 +98,17 @@ export function ContentPreview({
                 // here.
                 const item = parseChecklistLine(line);
                 if (!item) return null;
+                // The gap and the indent of the checklist of the editor
+                // (`styles/task-list.css`): one level is a box and its gap.
+                // By the count of spaces, a level was 15px here and 22px in
+                // the editor, and the gap 8px against 5.6px.
                 return (
                   <div
                     key={lineIndex}
-                    class="inline-flex items-start gap-2"
-                    style={{ paddingLeft: `${item.indent.length * 7.5}px` }}
+                    class="inline-flex items-start gap-[0.4em]"
+                    style={{
+                      paddingLeft: `calc(${depths[j] ?? 0} * (1rem + 0.4em))`,
+                    }}
                   >
                     {/* The box is drawn at 16px and pressed at 24px (WCAG
                         2.5.8): the label around it reaches 4px further on

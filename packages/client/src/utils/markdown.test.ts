@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defined } from "#/test/defined.ts";
 import {
+  checklistDepths,
   checklistProgress,
   isChecklistLine,
   markFencedLines,
@@ -345,6 +346,30 @@ describe("empty checklist items", () => {
     // invisible in the editor, but the content of the note is not the same as
     // before.
     expect(setChecklistChecked("- [x]", false)).toBe("- [ ]");
+  });
+});
+
+describe("checklistDepths", () => {
+  it("counts levels, not spaces", () => {
+    expect(
+      checklistDepths([
+        "- [ ] a",
+        "  - [ ] b",
+        "      - [ ] c",
+        "  - [ ] d",
+        "- [ ] e",
+      ]),
+    ).toEqual([0, 1, 2, 1, 0]);
+  });
+
+  it("starts a block that begins indented at level 0", () => {
+    expect(checklistDepths(["    - [ ] a", "    - [ ] b"])).toEqual([0, 0]);
+  });
+
+  it("gives a line that is not an item the level of the item above", () => {
+    expect(checklistDepths(["- [ ] a", "  - [ ] b", "  text"])).toEqual([
+      0, 1, 1,
+    ]);
   });
 });
 
