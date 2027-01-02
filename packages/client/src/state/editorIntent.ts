@@ -8,8 +8,7 @@ import { editingNoteId } from "./ui.ts";
  * leaves the work to it.
  */
 export type EditorIntent =
-  | { kind: "versions" }
-  | { kind: "attach"; files: File[] };
+  { kind: "versions" } | { kind: "attach"; files: File[] };
 
 let pending: { noteId: string; intent: EditorIntent } | null = null;
 

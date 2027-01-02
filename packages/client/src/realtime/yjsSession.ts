@@ -26,11 +26,7 @@ import {
  */
 
 export type YjsConnectionStatus =
-  | "disabled"
-  | "loading"
-  | "connecting"
-  | "connected"
-  | "disconnected";
+  "disabled" | "loading" | "connecting" | "connected" | "disconnected";
 
 export interface YjsSessionUser {
   id: string;

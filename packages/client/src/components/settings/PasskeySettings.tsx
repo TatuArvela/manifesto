@@ -28,9 +28,7 @@ const ADD_FAILURES: Record<
 };
 
 type Form =
-  | { kind: "none" }
-  | { kind: "add" }
-  | { kind: "remove"; passkey: Passkey };
+  { kind: "none" } | { kind: "add" } | { kind: "remove"; passkey: Passkey };
 
 /**
  * The passkeys of the account, under the authenticator app in the two-factor

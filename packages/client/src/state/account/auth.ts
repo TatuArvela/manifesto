@@ -278,10 +278,7 @@ export async function signInWithPasskey(): Promise<
 }
 
 export type ChangePasswordResult =
-  | "ok"
-  | "wrong-password"
-  | "same-password"
-  | "failed";
+  "ok" | "wrong-password" | "same-password" | "failed";
 
 /**
  * Change the password of the signed-in user. Each other session ends, and this
@@ -376,11 +373,7 @@ export async function logout(): Promise<void> {
 }
 
 export type UpdateEmailResult =
-  | "ok"
-  | "taken"
-  | "invalid"
-  | "failed"
-  | ConfirmationRefusal;
+  "ok" | "taken" | "invalid" | "failed" | ConfirmationRefusal;
 
 /**
  * Set or clear (`null`) the email address of the signed-in user. Resolves with
@@ -416,10 +409,7 @@ export async function updateEmail(
 }
 
 export type DeleteAccountResult =
-  | "ok"
-  | "last-admin"
-  | "failed"
-  | ConfirmationRefusal;
+  "ok" | "last-admin" | "failed" | ConfirmationRefusal;
 
 /**
  * Ask the server to delete the signed-in account. Only the request.
@@ -516,8 +506,7 @@ export async function fetchCapabilities(): Promise<CapabilitiesResponse | null> 
 
 /** The result of a step of the sign-in with the recovery key. */
 export type RecoveryAnswer<T> =
-  | { kind: "ok"; body: T }
-  | { kind: "wrong" | "throttled" | "used" | "failed" };
+  { kind: "ok"; body: T } | { kind: "wrong" | "throttled" | "used" | "failed" };
 
 /**
  * One of the two steps of a sign-in with the recovery key and the username

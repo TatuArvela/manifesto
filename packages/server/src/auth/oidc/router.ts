@@ -123,9 +123,7 @@ async function syncEmail(
  * the catalogue.
  */
 export type SignInRefusal =
-  | "not_in_group"
-  | "not_registered"
-  | "groups_unavailable";
+  "not_in_group" | "not_registered" | "groups_unavailable";
 
 class SignInRefused extends Error {
   constructor(readonly reason: SignInRefusal) {

@@ -14,8 +14,7 @@ import {
  */
 
 export type Confirmed<T> =
-  | ({ kind: "ok" } & T)
-  | { kind: ConfirmationRefusal | "failed" };
+  ({ kind: "ok" } & T) | { kind: ConfirmationRefusal | "failed" };
 
 /** What a refused or failed request says, for the forms that confirm. */
 export async function refusalOf(

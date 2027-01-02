@@ -63,11 +63,7 @@ export type BoardNeutral = "white" | "gray" | "black";
  * `boardCustomColor`, or a preset selected at random on each visit.
  */
 export type BoardColorChoice =
-  | "none"
-  | BoardNeutral
-  | BoardColor
-  | "custom"
-  | "random";
+  "none" | BoardNeutral | BoardColor | "custom" | "random";
 /** Drawn over the color of the board in CSS, in ink that follows the theme. */
 export type BoardTexture =
   | "none"
@@ -101,11 +97,7 @@ export type BoardTextureChoice = BoardTexture | "random";
  * a preset selected on each visit, as for the first color.
  */
 export type BoardGradientChoice =
-  | "none"
-  | BoardNeutral
-  | BoardColor
-  | "custom"
-  | "random";
+  "none" | BoardNeutral | BoardColor | "custom" | "random";
 /**
  * The direction in which the color of the board fades into that of the
  * gradient, as a CSS side or corner.

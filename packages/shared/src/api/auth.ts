@@ -89,8 +89,7 @@ export interface DeviceSignInApproveRequest {
  * hold the secret key).
  */
 export type DeviceSignInWaitResponse =
-  | { pending: true }
-  | (AuthSuccessResponse & { key: DeviceSignInKey | null });
+  { pending: true } | (AuthSuccessResponse & { key: DeviceSignInKey | null });
 
 export interface AuthSuccessResponse {
   token: string;
