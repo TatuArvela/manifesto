@@ -30,6 +30,10 @@ The server has two pluggable layers. Env vars select both when the server starts
 - The construction of the storage is async (`await createStorage(cfg)`), because the Postgres
   migrations need a query round-trip.
 
+- `createStorage` changes an error from files of another user into a `StorageAccessError`
+  (`storage/fileAccess.ts`), which the start prints without a stack. SQLite can open such a database
+  without an error. Thus, `openDatabase` makes one write and rolls it back, and the server stops at the
+  start, not at the first write of a user.
 - The image runs as `100:101`, the owner of each existing volume. Never change these IDs. CI runs
   `scripts/check-image.sh`, which starts the image on a volume from the last release.
 

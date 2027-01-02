@@ -175,6 +175,9 @@ server then stops, with `attempt to write a readonly database` in its log.
 
   `docker volume ls` shows the name of your volume.
 
+When the server cannot use its files, it stops at the start. Its log names the file, the owner of the
+file, and the user of the server.
+
 ### Building the image yourself
 
 To work on the server, or to run a commit that no release contains, build the image yourself. The
