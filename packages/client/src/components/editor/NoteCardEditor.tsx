@@ -26,7 +26,7 @@ import {
 } from "#/realtime/contentAgreement.ts";
 import { useNoteYDoc } from "#/realtime/yjsProvider.ts";
 import { forceUpdateApp } from "#/serviceWorker.ts";
-import { addTag, togglePin } from "#/state/actions.ts";
+import { addTag, removeTag, togglePin } from "#/state/actions.ts";
 import { takeEditorIntent } from "#/state/editorIntent.ts";
 import { addLinkPreviews } from "#/state/linkPreviews.ts";
 import { addImages, describeImage, removeImage } from "#/state/noteImages.ts";
@@ -354,9 +354,7 @@ export function NoteCardEditor({
         onPinToggle={() => togglePin(note.id)}
         tags={note.tags}
         onAddTag={(tag) => addTag(note.id, tag)}
-        onRemoveTag={(tag) =>
-          updateNote(note.id, { tags: note.tags.filter((t) => t !== tag) })
-        }
+        onRemoveTag={(tag) => removeTag(note.id, tag)}
         reminder={note.reminder}
         onReminderChange={(reminder) => updateNote(note.id, { reminder })}
         menuItems={({ checkedItems, datedItems }) =>

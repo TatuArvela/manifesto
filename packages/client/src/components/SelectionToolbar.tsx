@@ -27,7 +27,7 @@ import { exitSelectMode, selectAllVisible } from "#/state/selection.ts";
 import { activeView, selectedNotes } from "#/state/ui.ts";
 import { sortedNotes } from "#/state/views.ts";
 import { Dropdown } from "./Dropdown.tsx";
-import { SelectionTagPicker, tagPickerPanelClass } from "./TagPicker.tsx";
+import { TagPicker, tagPickerPanelClass } from "./TagPicker.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 
 const selToolbarBtnClass = "p-2 rounded-lg hover:bg-white/10 transition-colors";
@@ -185,7 +185,7 @@ export function SelectionToolbar({ leaving }: { leaving: boolean }) {
             >
               {/* Mounted only while open, so the field is empty and focused each time. */}
               {showTagPicker && (
-                <SelectionTagPicker
+                <TagPicker
                   selected={selected}
                   onSetTag={(tag, on) => void bulkSetTag(tag, on)}
                 />

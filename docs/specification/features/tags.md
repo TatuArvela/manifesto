@@ -6,8 +6,11 @@ You can organize notes with tags. A note can have zero or more tags.
 
 - The note card shows the tags.
 - To add tags, use the tag button on the note card and in the editor. The button opens the tag
-  picker. The picker stays open, so you can add many tags at one time. To remove a tag, use its chip
-  in the editor.
+  picker. The picker stays open, so you can change many tags at one time.
+- The picker lists all tags, each with a box. The box is checked when the note has the tag. To add or
+  remove a tag, select its row. In the editor, you can also remove a tag with its chip.
+- The field of the picker has a fixed "#" before it. You type only the name. If you type a "#" first,
+  the app ignores it.
 - The app creates a tag when you add it to a note. You do not need a predefined tag list.
 - The Tags view lists all tags. Each tag shows the number of notes that have it. That number does
   not include archived or trashed notes.

@@ -357,6 +357,62 @@ describe("the card's bell", () => {
   });
 });
 
+describe("a card's tag picker", () => {
+  const tagsOf = () => notes.value.find((n) => n.id === NOTE_ID)?.tags;
+
+  async function openPicker(tags: string[]) {
+    const note = { ...makeNote(NOTE_ID, "Card"), tags };
+    storeNote(note);
+    show(note);
+    host
+      .querySelector<HTMLButtonElement>(
+        `button[aria-label="${t("noteMenu.tags")}"]`,
+      )
+      ?.click();
+    return await vi.waitFor(() => {
+      const field = document.querySelector<HTMLInputElement>(
+        ".card-popover input",
+      );
+      if (!field) throw new Error("no tag field");
+      expect(document.activeElement).toBe(field);
+      return field;
+    });
+  }
+
+  const row = (tag: string) =>
+    [
+      ...document.querySelectorAll<HTMLButtonElement>(
+        '.card-popover [role="checkbox"]',
+      ),
+    ].find((el) => el.textContent === `#${tag}`);
+
+  it("removes a tag of the note, and gives it back on a second click", async () => {
+    await openPicker(["home", "work"]);
+    expect(row("work")?.getAttribute("aria-checked")).toBe("true");
+
+    row("work")?.click();
+    await vi.waitFor(() => expect(tagsOf()).toEqual(["home"]));
+
+    // The test renders the card itself, so the new note goes in by hand.
+    const [changed] = notes.value;
+    if (changed) show(changed);
+    await vi.waitFor(() =>
+      expect(row("work")?.getAttribute("aria-checked")).toBe("false"),
+    );
+    row("work")?.click();
+    await vi.waitFor(() => expect(tagsOf()).toEqual(["home", "work"]));
+    await pressEscape();
+  });
+
+  it("adds a typed tag without the # that was typed before it", async () => {
+    const field = await openPicker([]);
+    await userEvent.fill(field, "#Garden");
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(tagsOf()).toEqual(["garden"]));
+    await pressEscape();
+  });
+});
+
 describe("a card's popovers from the keyboard", () => {
   it("takes focus to the current colour and gives it back on Escape", async () => {
     // The panel is portalled to the end of the page, and nothing moved focus

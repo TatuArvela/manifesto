@@ -84,7 +84,8 @@ export function CardPopover({
 
   // Focus goes in after the panel is in position (a hidden panel takes no
   // focus), to the current choice if one is marked, unless an element in it
-  // took focus itself (the field of the tag picker). The panel is portalled to
+  // took focus itself. A ticked checkbox (a tag that the note has) is not a
+  // current choice: the tag picker opens in its field. The panel is portalled to
   // the end of the page. Without this, the keyboard never reached it: Tab from
   // its trigger went to the next card.
   const placed = pos !== null;
@@ -92,7 +93,7 @@ export function CardPopover({
     const panel = popoverRef.current;
     if (!placed || !panel || panel.contains(document.activeElement)) return;
     const current = panel.querySelector<HTMLElement>(
-      '[aria-pressed="true"], [aria-checked="true"]',
+      '[aria-pressed="true"], [aria-checked="true"]:not([role="checkbox"])',
     );
     (current ?? tabbableIn(panel)[0])?.focus();
   }, [placed]);
