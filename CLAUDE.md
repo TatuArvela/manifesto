@@ -60,6 +60,10 @@ in the scope of the guide.
   exception.
 - Commit messages follow the `commit-message` skill. PR descriptions follow the `pr-description`
   skill.
+- A PR that changes what a user sees has a screenshot in its description that shows the change:
+  before and after, side by side, where the two differ. Render it from the real app, with demo
+  notes only. Attach it with `gh pr edit --attach`, never as a file in the repository. If nothing
+  changes on screen, the description says so.
 - When a change makes the text of an area guide incorrect, update the guide in the same commit. When
   you add a new file that a guide describes, add it to the `paths:` of the guide. If not, the guide
   never loads for that file.
