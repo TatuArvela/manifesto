@@ -218,6 +218,47 @@ describe("MilkdownEditor raw mode with a shared document", () => {
     );
   });
 
+  // TEMPORARY: finds where the raw edit stops in WebKit.
+  for (let run = 0; run < 40; run++) {
+    it(`diagnosis ${run}`, async () => {
+      const ydoc = docContaining("Milk");
+      const host = mountHost();
+      const log: string[] = [];
+      const t0 = performance.now();
+      const note = (what: string) =>
+        log.push(`${Math.round(performance.now() - t0)}ms ${what}`);
+      ydoc.on("update", () => note(`update ${fragmentText(ydoc)}`));
+      render(
+        <MilkdownEditor
+          content="Milk"
+          onChange={(v) => note(`onChange ${JSON.stringify(v)}`)}
+          rawMode
+          collab={{ ydoc }}
+        />,
+        host,
+      );
+      const textarea = await rawTextareaReady(host);
+      const inner = () => host.querySelector(".ProseMirror")?.textContent;
+      note(`ready value=${textarea.value} rich=${inner()}`);
+      requestAnimationFrame(() => note("frame"));
+      setTimeout(() => note("timeout 0"));
+      typeInto(textarea, "Milk and honey");
+      note(`typed value=${textarea.value}`);
+      try {
+        await vi.waitFor(() =>
+          expect(fragmentText(ydoc)).toContain("Milk and honey"),
+        );
+      } catch {
+        note(
+          `gave up value=${textarea.value} rich=${inner()} visible=${document.visibilityState}`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        note(`later ${fragmentText(ydoc)}`);
+        throw new Error(log.join(" | "));
+      }
+    });
+  }
+
   it("writes nothing when raw mode is only looked at", async () => {
     const ydoc = docContaining("Leave me be");
     const updates: Uint8Array[] = [];
