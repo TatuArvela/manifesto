@@ -8,7 +8,8 @@
  * - Each connection closes when a different tab asks for a newer version
  *   (`onversionchange`). If not, a future upgrade waits until all tabs close.
  * - A transaction resolves when it completes, not when its request succeeds.
- *   Thus, a write that resolves is on the disk.
+ *   Thus, a write that resolves is on the disk. It rejects when it has
+ *   aborted. Thus, a call that fails leaves no connection open.
  *
  * By default, each call opens the database, runs one transaction and closes
  * it. `keepOpen` keeps one connection for the page, for a store that the board
@@ -102,7 +103,9 @@ export function idbStore(
         const tx = db.transaction(storeName, mode);
         const req = use(tx.objectStore(storeName));
         tx.oncomplete = () => resolve(req?.result);
-        tx.onerror = () => reject(tx.error ?? req?.error);
+        // Not on `error`: that comes while the transaction still runs, and the
+        // connection cannot close before the transaction ends. An `abort`
+        // always follows it.
         tx.onabort = () => reject(tx.error ?? req?.error);
       });
     } finally {
