@@ -2,12 +2,7 @@ import { createContext } from "preact";
 
 /** The buttons of a card that can move into its menu, in the row's order. */
 export type CardAction =
-  | "color"
-  | "font"
-  | "reminder"
-  | "image"
-  | "draw"
-  | "tags";
+  "color" | "font" | "reminder" | "image" | "draw" | "tags";
 
 /**
  * The width of the cards of one grid, and if the buttons have their phone

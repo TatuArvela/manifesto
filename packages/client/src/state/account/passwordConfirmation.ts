@@ -8,10 +8,7 @@ import type { MessageKey } from "#/i18n/index.ts";
  * for some time. See `auth/confirmation.ts` on the server.
  */
 export type ConfirmationRefusal =
-  | "password-missing"
-  | "password-wrong"
-  | "sign-in-again"
-  | "locked";
+  "password-missing" | "password-wrong" | "sign-in-again" | "locked";
 
 /** The refusal that an answer carries, or null if it is a different failure. */
 export async function confirmationRefusal(

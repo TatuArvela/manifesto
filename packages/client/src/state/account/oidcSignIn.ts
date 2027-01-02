@@ -28,9 +28,7 @@ export const oidcReauthUrl =
 export const beginOidcSignIn = (): void => markOidcFlow();
 
 export type OidcRefusal =
-  | "not_in_group"
-  | "not_registered"
-  | "groups_unavailable";
+  "not_in_group" | "not_registered" | "groups_unavailable";
 
 /**
  * Why the server refused a single sign-on that the identity provider accepted:
