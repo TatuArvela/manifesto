@@ -212,10 +212,12 @@ describe("MilkdownEditor raw mode with a shared document", () => {
     );
     const textarea = await rawTextareaReady(host);
     typeInto(textarea, "Milk and honey");
+    // The edit goes out in the next frame. WebKit in CI can hold the first
+    // frame of a page for more than a second, which is longer than `waitFor`
+    // waits. Thus, the test waits for the frame, and not for a time.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
     // No toggle and no close: the edit must already be out.
-    await vi.waitFor(() =>
-      expect(fragmentText(ydoc)).toContain("Milk and honey"),
-    );
+    expect(fragmentText(ydoc)).toContain("Milk and honey");
   });
 
   it("writes nothing when raw mode is only looked at", async () => {
