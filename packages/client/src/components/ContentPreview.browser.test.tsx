@@ -78,6 +78,18 @@ describe("ContentPreview", () => {
     expect((left[2] ?? 0) - (left[1] ?? 0)).toBeCloseTo(level, 0);
   });
 
+  it("does not draw the empty header row of a table without a header", () => {
+    show("|  |  |\n| - | - |\n| a | b |");
+    const head = host.querySelector("thead");
+    expect(head).not.toBeNull();
+    expect(head && getComputedStyle(head).display).toBe("none");
+
+    render(null, host);
+    show("| x | y |\n| - | - |\n| a | b |");
+    const shown = host.querySelector("thead");
+    expect(shown && getComputedStyle(shown).display).not.toBe("none");
+  });
+
   it("draws a date on a checklist item as a chip, overdue while open", () => {
     show("- [ ] Call the plumber @2000-01-01\n- [x] Paid @2000-01-01");
 

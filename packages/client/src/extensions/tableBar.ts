@@ -1,12 +1,13 @@
 import { prosePluginsCtx } from "@milkdown/kit/core";
 import type { MilkdownPlugin } from "@milkdown/kit/ctx";
-import { Plugin } from "@milkdown/kit/prose/state";
+import { type EditorState, Plugin } from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
 import { t } from "#/i18n/index.ts";
 import { rectInHost } from "./hostRect.ts";
 import {
   applyTableAction,
   availableTableActions,
+  headerToggleKey,
   type TableAction,
 } from "./tableActions.ts";
 
@@ -29,8 +30,20 @@ const TRASH = svg(
   `<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>`,
 );
 
-/** Each button: its icon, its short text (none for the bin), its full name. */
-const BUTTONS: [TableAction, string, () => string, () => string][] = [
+const HEADER = svg(
+  `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/>`,
+);
+
+/**
+ * Each button: its icon, its short text (none for the bin), its full name,
+ * which can depend on the table.
+ */
+const BUTTONS: [
+  TableAction,
+  string,
+  () => string,
+  (state: EditorState) => string,
+][] = [
   [
     "addRowAfter",
     PLUS,
@@ -54,6 +67,12 @@ const BUTTONS: [TableAction, string, () => string, () => string][] = [
     MINUS,
     () => t("format.tableColumn"),
     () => t("format.tableDeleteColumn"),
+  ],
+  [
+    "toggleHeaderRow",
+    HEADER,
+    () => t("format.tableHeader"),
+    (state) => t(headerToggleKey(state)),
   ],
   ["deleteTable", TRASH, () => "", () => t("format.tableDelete")],
 ];
@@ -86,8 +105,13 @@ class TableBarView {
         applyTableAction(this.view.state, action, this.view.dispatch);
       });
       this.buttons.set(action, { button, text });
-      // Rules between adding, removing a row or column, and removing it all.
-      if (action === "deleteRow" || action === "deleteTable") {
+      // Rules between adding, removing a row or column, the header, and
+      // removing it all.
+      if (
+        action === "deleteRow" ||
+        action === "toggleHeaderRow" ||
+        action === "deleteTable"
+      ) {
         const rule = document.createElement("span");
         rule.className = "table-bar-rule";
         rule.setAttribute("aria-hidden", "true");
@@ -130,8 +154,9 @@ class TableBarView {
       const entry = this.buttons.get(action);
       if (!entry) continue;
       entry.text.textContent = text();
-      entry.button.setAttribute("aria-label", label());
-      entry.button.title = label();
+      const name = label(this.view.state);
+      entry.button.setAttribute("aria-label", name);
+      entry.button.title = name;
       entry.button.disabled = !available.includes(action);
     }
 

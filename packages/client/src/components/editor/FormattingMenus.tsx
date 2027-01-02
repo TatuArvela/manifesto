@@ -12,6 +12,7 @@ import { Tooltip } from "#/components/Tooltip.tsx";
 import {
   applyTableAction,
   availableTableActions,
+  headerToggleKey,
   type TableAction,
 } from "#/extensions/tableActions.ts";
 import { t } from "#/i18n/index.ts";
@@ -251,6 +252,8 @@ export function TableMenu({
 }) {
   const { editor, rawTextarea } = target;
   const [actions, setActions] = useState<TableAction[] | null>(null);
+  // The header toggle says what it does to this table, read when it opens.
+  const [headerLabel, setHeaderLabel] = useState("");
 
   const onClick = () => {
     if (actions) {
@@ -261,6 +264,9 @@ export function TableMenu({
       target.onFormat("table");
       return;
     }
+    setHeaderLabel(
+      t(editor.action((ctx) => headerToggleKey(ctx.get(editorStateCtx)))),
+    );
     setActions(
       editor.action((ctx) => availableTableActions(ctx.get(editorStateCtx))),
     );
@@ -279,6 +285,7 @@ export function TableMenu({
     addColumnAfter: t("format.tableAddColumn"),
     deleteRow: t("format.tableDeleteRow"),
     deleteColumn: t("format.tableDeleteColumn"),
+    toggleHeaderRow: headerLabel,
     deleteTable: t("format.tableDelete"),
   };
 

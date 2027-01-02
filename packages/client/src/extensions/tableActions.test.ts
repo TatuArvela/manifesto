@@ -11,8 +11,10 @@ import {
   applyTableAction,
   availableTableActions,
   createTable,
+  headerRowIsEmpty,
   insertTable,
 } from "./tableActions.ts";
+import { headlessDecorations } from "./tableHeadless.ts";
 
 // The table nodes as `@milkdown/preset-gfm` has them: a header row of its own
 // type, then one or more rows of plain cells.
@@ -128,5 +130,121 @@ describe("tables from the toolbar", () => {
       doc: schema.node("doc", null, [schema.node("paragraph")]),
     });
     expect(availableTableActions(state)).toEqual([]);
+  });
+});
+
+/** The text of each row, its cells joined with `|`. */
+function texts(state: EditorState): string[] {
+  const rows: string[] = [];
+  state.doc.descendants((node) => {
+    if (node.type.name.endsWith("row")) {
+      const cells: string[] = [];
+      node.forEach((cell) => {
+        cells.push(cell.textContent);
+      });
+      rows.push(cells.join("|"));
+      return false;
+    }
+    return true;
+  });
+  return rows;
+}
+
+/** A table with `rows` (the first one the header), caret in the first cell. */
+function tableOf(rows: string[][], caretRow = 0): EditorState {
+  const cell = (type: string, text: string) =>
+    schema.node(type, null, [
+      schema.node("paragraph", null, text ? [schema.text(text)] : []),
+    ]);
+  const [head = [], ...body] = rows;
+  const table = schema.node("table", null, [
+    schema.node(
+      "table_header_row",
+      null,
+      head.map((text) => cell("table_header", text)),
+    ),
+    ...body.map((row) =>
+      schema.node(
+        "table_row",
+        null,
+        row.map((text) => cell("table_cell", text)),
+      ),
+    ),
+  ]);
+  const doc = schema.node("doc", null, [table]);
+  let pos = 1;
+  for (let r = 0; r < caretRow; r++) pos += table.child(r).nodeSize;
+  return EditorState.create({
+    doc,
+    selection: TextSelection.create(doc, pos + 3),
+  });
+}
+
+describe("a table without a header", () => {
+  it("moves the header text into a first row, and leaves the header empty", () => {
+    const state = tableOf([
+      ["a", "b"],
+      ["1", "2"],
+    ]);
+    expect(availableTableActions(state)).toContain("toggleHeaderRow");
+    const next = defined(run(state, "toggleHeaderRow") ?? undefined);
+    expect(shape(next)).toEqual(["HH", "cc", "cc"]);
+    expect(texts(next)).toEqual(["|", "a|b", "1|2"]);
+    expect(next.selection.$from.node(-2).type.name).toBe("table_row");
+    expect(headerRowIsEmpty(next.doc.child(0))).toBe(true);
+  });
+
+  it("moves the first row back up into the empty header", () => {
+    const state = tableOf(
+      [
+        ["", ""],
+        ["a", "b"],
+        ["1", "2"],
+      ],
+      1,
+    );
+    const next = defined(run(state, "toggleHeaderRow") ?? undefined);
+    expect(texts(next)).toEqual(["a|b", "1|2"]);
+    expect(next.selection.$from.node(-1).type.name).toBe("table_header");
+  });
+
+  it("does not move up the only row under an empty header", () => {
+    const state = tableOf(
+      [
+        ["", ""],
+        ["a", "b"],
+      ],
+      1,
+    );
+    expect(availableTableActions(state)).not.toContain("toggleHeaderRow");
+  });
+
+  it("is a round trip", () => {
+    const state = tableOf([
+      ["a", "b"],
+      ["1", "2"],
+    ]);
+    const off = defined(run(state, "toggleHeaderRow") ?? undefined);
+    const on = defined(run(off, "toggleHeaderRow") ?? undefined);
+    expect(texts(on)).toEqual(texts(state));
+  });
+
+  it("marks an empty header for the editor to draw, by where the caret is", () => {
+    const classes = (state: EditorState) =>
+      headlessDecorations(state)
+        .find()
+        .map(
+          (d) =>
+            (d as unknown as { type: { attrs: { class: string } } }).type.attrs
+              .class,
+        );
+    expect(classes(tableOf([["a"], ["1"]]))).toEqual([]);
+    const body = tableOf([[""], ["a"], ["1"]], 1);
+    expect(classes(body)).toEqual(["table-headless table-headless-active"]);
+    const header = tableOf([[""], ["a"], ["1"]], 0);
+    expect(classes(header)).toEqual([
+      "table-headless table-headless-active",
+      "table-header-editing",
+    ]);
   });
 });
